@@ -4,13 +4,14 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "tsc -p tsconfig.build.json",
+    "build": "tsc -p tsconfig.build.json && node -e \"require('fs').cpSync('src/agents/prompts','dist/agents/prompts',{recursive:true})\"",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",
     "day0": "tsx scripts/day0.ts",
     "db:generate": "drizzle-kit generate",
     "sync": "tsx scripts/sync.ts",
-    "features": "tsx scripts/features.ts"
+    "features": "tsx scripts/features.ts",
+    "grade": "tsx scripts/grade.ts"
   },
   "dependencies": {
     "@electric-sql/pglite": "0.6.3",

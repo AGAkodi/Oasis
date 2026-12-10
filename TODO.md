@@ -105,16 +105,16 @@ Acceptance: every closed position of the demo wallet has an entry snapshot. Null
 
 ## Phase 4: Agents and grounding validator
 
-- [ ] `agents/llm.ts`: one provider interface (`complete(messages, schema)`), Groq implementation, model names from env, JSON output, temperature 0.2, timeout and one retry.
-- [ ] `agents/similar.ts`: find up to 5 past closed positions of the same wallet that share at least 3 of the 5 bands with the target, entry earlier than the target's entry.
-- [ ] Prompts in `agents/prompts/` as versioned files (`bull.v1.md`, `bear.v1.md`, `judge.v1.md`):
+- [x] `agents/llm.ts`: one provider interface (`complete(messages, schema)`), Groq implementation, model names from env, JSON output, temperature 0.2, timeout and one retry.
+- [x] `agents/similar.ts`: find up to 5 past closed positions of the same wallet that share at least 3 of the 5 bands with the target, entry earlier than the target's entry.
+- [x] Prompts in `agents/prompts/` as versioned files (`bull.v1.md`, `bear.v1.md`, `judge.v1.md`):
   - Bull argues the entry was sound. Must cite evidence ids for every number.
   - Bear argues against. Must cite evidence ids and use the wallet's similar past positions ("you have done this N times and lost on M").
   - Judge returns `GOOD_ENTRY`, `BAD_ENTRY` or `UNCLEAR` for autopsies, and `PROCEED`, `CAUTION` or `BLOCK` for checks, with confidence 0 to 1, the deciding evidence ids, and a one-line reason. It must judge evidence quality, not pick the more persuasive side.
   - All prompts state that missing data must be named as missing, not guessed.
-- [ ] `agents/validate.ts`: the grounding validator from `CLAUDE.md` section 9.
-- [ ] `agents/grade.ts`: run Bull and Bear (in parallel), validate, then Judge, validate, store in `grades` with model and prompt version.
-- [ ] Tests: validator rejects an invented number, accepts a correctly rounded one, accepts `$1.2k` style formatting of a cited value.
+- [x] `agents/validate.ts`: the grounding validator from `CLAUDE.md` section 9.
+- [x] `agents/grade.ts`: run Bull and Bear (in parallel), validate, then Judge, validate, store in `grades` with model and prompt version.
+- [x] Tests: validator rejects an invented number, accepts a correctly rounded one, accepts `$1.2k` style formatting of a cited value.
 - [ ] Run grading on the demo wallet. Save 3 example grades to `docs/examples/` for the README.
 
 Acceptance: every closed position has a grade. No grade contains an unvalidated number. The count of `partially_grounded` grades is reported.

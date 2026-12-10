@@ -218,3 +218,43 @@ Differences from CLAUDE.md found at Day 0:
 - `pnpm features <wallet>` builds snapshots and outcomes for a synced wallet. Demo wallet: 28 of 28
   closed positions have an entry snapshot, 216 evidence rows, 0 dated after their entry, 132
   CoinGecko calls on a cold cache, 0 on a warm one.
+
+## 2026-12-10: Phase 4, agents and grounding validator
+
+- Provider: `LlmProvider.complete(messages, schema, opts)`; Groq implementation over its
+  OpenAI-compatible REST API with plain `fetch` (no SDK), `response_format: json_object`,
+  temperature capped at 0.2, 60 s timeout, one retry (after `retry-after` on 429, max 60 s).
+  Output parsed with zod. Model names only from `LLM_MODEL_DEBATE` / `LLM_MODEL_JUDGE`.
+- Models available to the Groq key on 10 Dec: `openai/gpt-oss-120b`, `openai/gpt-oss-20b`,
+  `qwen/qwen3.8-27b` (plus non-chat models). Choice left to the human (env).
+- **Similar positions (stricter than TODO).** TODO: same wallet, at least 3 of 5 shared bands,
+  entry earlier than the target. Oasis also requires the similar position to have EXITED before
+  the target's entry, because its realized PnL is shown to the Bear; a result known only after the
+  target entry would be look-ahead (non-negotiable 3). A missing band never counts as shared.
+  Ordered by bands shared, then most recent exit; max 5.
+- Similar-position facts the Bear quotes ("done this N times, lost on M") are stored as evidence
+  rows (`endpoint = oasis:similar_positions`): count, losses (realized PnL at or below 0), wins,
+  total PnL, loss rate, and each similar position's realized PnL. They are refreshed on each grade.
+- Band definitions are given to agents as citable evidence items `def_<feature>` (not stored in
+  the DB), so a band edge like "under 6 h" is grounded instead of being an unchecked number.
+- Prompts: `server/src/agents/prompts/{bull,bear,judge}.v1.md` plus shared rules
+  `_rules.v1.md`. Stored tag per grade: `bull.v1+bear.v1+judge.v1+rules.v1`. Prompts tell agents
+  not to write dates, times or durations as digits, to name missing data as missing, and never to
+  use "financial advice", "prediction", "guarantee" or "edge". The build copies prompts to `dist`.
+  All prompts are new; nothing reused from the RYO/Strata build.
+- **Grounding validator** (`agents/validate.ts`):
+  - Extracts numbers from text (`$`, commas, `k/m/b/thousand/million/billion`, `%`, signs). Before
+    extraction it removes evidence ids (`e12`, `def_*`), snake_case field names (`ret_1h_prior`)
+    and base58 addresses, which contain digits but are not quantities. Numbers attached to words
+    (`4x`, `24h`) are still extracted and must be grounded.
+  - A number matches a cited evidence value if within 1%, or equal to the value rounded to 2
+    significant figures. Magnitudes are compared so "down 52%" can render -52. No unit scaling (a
+    fraction is never matched to a percent).
+  - Dates/times in text must appear in a cited item's string value or `as_of`.
+  - Claims are checked against their own `evidence_ids`; `stance` and `invalidation` against all
+    provided evidence; the Judge's `reason` against its `deciding_evidence_ids`, which must exist.
+  - One retry with the errors appended; then failing claims are dropped, failing text fields are
+    blanked, unknown deciding ids removed, and the grade is marked `partially_grounded`.
+- Debate core (`agents/debate.ts`) is shared by autopsy grading and, in phase 8, `check_trade`.
+  Bull and Bear run in parallel, then the Judge sees their grounded outputs.
+- Vitest `hookTimeout` raised to 60 s: several PGlite instances starting in parallel exceeded 10 s.
