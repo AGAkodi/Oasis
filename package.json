@@ -1,0 +1,30 @@
+{
+  "name": "oasis",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Oasis: autopsy, rulebook and pre-trade guard for Solana traders, as an MCP server.",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "packageManager": "pnpm@10.34.9",
+  "scripts": {
+    "build": "pnpm -r --if-present run build",
+    "test": "pnpm -r --if-present run test",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "typecheck": "pnpm -r --if-present run typecheck",
+    "secret-scan": "node scripts/secret-scan.mjs",
+    "secret-scan:history": "node scripts/secret-scan.mjs --history"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@types/node": "26.6.11",
+    "eslint": "10.16.0",
+    "prettier": "3.10.2",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.75.0",
+    "vitest": "5.1.2"
+  }
+}

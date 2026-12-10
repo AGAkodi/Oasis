@@ -1,0 +1,9 @@
+node_modules
+dist
+target
+.anchor
+.next
+server/fixtures
+server/.cache
+pnpm-lock.yaml
+*.md

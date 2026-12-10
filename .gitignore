@@ -1,0 +1,29 @@
+# env and secrets
+.env
+.env.*
+!.env.example
+*.keypair.json
+*-keypair.json
+id.json
+
+# deps and builds
+node_modules/
+dist/
+target/
+.anchor/
+.next/
+out/
+coverage/
+*.tsbuildinfo
+
+# caches and local data
+server/.cache/
+*.db
+*.db-journal
+*.sqlite
+
+# os / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

@@ -1,0 +1,6 @@
+{
+  "name": "@oasis/program",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Anchor program (Rust). Scaffolded in phase 7."
+}

@@ -1,0 +1,6 @@
+{
+  "name": "@oasis/web",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Signing page and track record. Built in phase 10."
+}
