@@ -63,3 +63,10 @@ Order applied: `CLAUDE.md` > `TODO.md` > research brief (kept outside the repo, 
 - Anchor and Solana CLIs are not installed. Windows; WSL Ubuntu is available and will be used for
   Anchor in phase 7.
 - `web/` and `programs/oasis/` are placeholder packages until phases 10 and 7.
+
+## 2026-12-10: CoinGecko tooling install
+
+- CoinGecko Agent Skill installed globally by the human (`npx.cmd skills add coingecko/skills -g -y`).
+- The `claude` CLI is not installed on this machine (the desktop app is used), so instead of
+  `claude mcp add` the two MCP servers are declared in a project-scoped `.mcp.json` (no secrets),
+  which is what `claude mcp add --scope project` writes. They load on the next session start.
