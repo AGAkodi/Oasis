@@ -64,7 +64,7 @@ Acceptance: fixtures exist for every endpoint, all `zod` schemas pass on them, t
 
 ## Phase 2: Database, trade sync, positions, PnL
 
-- [ ] Drizzle schema and migrations for these tables (SQLite and Postgres):
+- [x] Drizzle schema and migrations for these tables (SQLite and Postgres):
   - `wallets(address PK, first_seen, last_synced_at, opted_in_watch)`
   - `trades(id PK, wallet, tx_hash, ts, kind, from_token, to_token, from_amount, to_amount, price_from_usd, price_to_usd, volume_usd, pool_address, pool_dex, is_anomalous, raw JSON)` with a unique key on `(tx_hash, from_token, to_token)`
   - `positions(id PK, wallet, token, pool_address, entry_ts, exit_ts, entry_price_usd, exit_price_usd, size_usd, qty, realized_pnl_usd, hold_minutes, status OPEN|CLOSED|PARTIAL, entry_trade_ids JSON, exit_trade_ids JSON)`
@@ -74,11 +74,11 @@ Acceptance: fixtures exist for every endpoint, all `zod` schemas pass on them, t
   - `patterns(id PK, wallet, feature, band, n, wins, losses, win_rate, avg_pnl_usd, total_pnl_usd, updated_at)`
   - `rules(id PK, wallet, rule JSON, status PROPOSED|ACCEPTED|REMOVED, backtest JSON, onchain_version NULL, created_at)`
   - `verdicts(id PK, wallet, seq, token, side, size_usd, decision, confidence, rulebook_version, evidence_hash, entry_price_usd, horizon_hours, committed_tx, committed_at, settled_tx, outcome_price_usd, return_pct, result, created_at)`
-- [ ] `ingest/syncTrades.ts`: fetch the last 90 days (configurable) in 30-day windows, upsert trades, update `last_synced_at`, exclude anomalous trades by default but count them.
-- [ ] `ingest/positions.ts`: classify each trade as a buy or sell of a non-quote token (quote tokens: SOL, wSOL, USDC, USDT). A token-to-token swap counts as a sell of one and a buy of the other. Pair lots FIFO per token. Support partial exits.
-- [ ] Compute realized PnL in USD per closed position, hold time, and size in USD. Ignore open positions in pattern stats but list them.
-- [ ] Cross-check total realized PnL against `getWalletPnl` for the same tokens. Store the difference and the reason when it is over 5 percent.
-- [ ] Tests: pairing and PnL match hand-computed values on a small hand-built set taken from the real fixture.
+- [x] `ingest/syncTrades.ts`: fetch the last 90 days (configurable) in 30-day windows, upsert trades, update `last_synced_at`, exclude anomalous trades by default but count them.
+- [x] `ingest/positions.ts`: classify each trade as a buy or sell of a non-quote token (quote tokens: SOL, wSOL, USDC, USDT). A token-to-token swap counts as a sell of one and a buy of the other. Pair lots FIFO per token. Support partial exits.
+- [x] Compute realized PnL in USD per closed position, hold time, and size in USD. Ignore open positions in pattern stats but list them.
+- [x] Cross-check total realized PnL against `getWalletPnl` for the same tokens. Store the difference and the reason when it is over 5 percent.
+- [x] Tests: pairing and PnL match hand-computed values on a small hand-built set taken from the real fixture.
 
 Acceptance: running `pnpm sync <wallet>` on the demo wallet fills trades and positions, and prints closed positions, total realized PnL and the PnL cross-check.
 

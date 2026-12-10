@@ -126,3 +126,51 @@ Differences from CLAUDE.md found at Day 0:
   status per call; no keys). Demo token for single-token fixtures: LIANG
   `h649hRTwuLGWh68BzEq8EZqburVdLoiX8ckRcV3pump`, pool `J7SLUMCEDcFBZiXsJs2LzxNMhsW7Na4ywKEVLqyVhqvi`
   (the wallet's most-traded token).
+
+## 2026-12-10: Phase 2, database, sync, positions, PnL
+
+- **Database: PGlite locally and in tests instead of SQLite (deviation from CLAUDE.md section 5).**
+  Drizzle needs separate schema code per dialect and its SQLite and Postgres query types do not
+  mix, so "SQLite and Postgres" would mean two schemas, two migration sets and a duplicated data
+  layer. PGlite is real Postgres compiled to WASM: zero setup like SQLite, but one schema
+  (`drizzle-orm/pg-core`) and one migration set (`server/drizzle/`) for every environment, and the
+  tests run the same SQL as Supabase. `DATABASE_URL`: `postgres://...` uses node-postgres
+  (Supabase); `memory:` is in-memory PGlite (tests); empty or a path is PGlite on disk (default
+  `server/.data/pglite`, gitignored).
+- Versions: drizzle-orm 0.45.4, drizzle-kit 0.31.11, @electric-sql/pglite 0.6.3 (PostgreSQL 19),
+  pg 8.23.1.
+- **Trades unique key (deviation from TODO).** TODO asks for a unique key on
+  `(tx_hash, from_token, to_token)`. The demo wallet's real data has 4 transactions with two or
+  three separate swaps of the same pair (different log indexes, e.g. `..._40_...` and `..._20_...`
+  in the CoinGecko trade id). That key would silently drop real trades. Fix: primary key is the
+  CoinGecko trade id (tx hash + log index), and the unique index is
+  `(tx_hash, from_token, to_token, id)`. Covered by `sync.db.test.ts`.
+- Timestamps are unix seconds (`bigint`), raw CoinGecko decimals are stored as text, derived
+  numbers as double precision.
+- Extra columns and table not in TODO, needed by its tasks: `wallets.last_sync_stats` (anomalous
+  count per sync), `positions.sold_qty` and `positions.proceeds_usd` (partial exits),
+  `verdicts.cost_assumption_pct` (phase 9 asks to store it), and table `pnl_crosschecks` (TODO:
+  "store the difference and the reason").
+- Positions:
+  - A leg's USD value is `amount x that token's price_in_usd` from the trade, else
+    `volume_in_usd`, else null. Never estimated. On non-anomalous trades the per-leg value matches
+    `volume_in_usd`.
+  - A position opens at the first buy while the wallet holds none of the token, adds later buys,
+    pairs sells FIFO across lots, and closes when the remainder is at most 0.5% of the quantity
+    bought (dust, config `dustFraction`). Otherwise PARTIAL (some sold) or OPEN (none sold).
+    Realized PnL = proceeds of matched qty - FIFO cost of matched qty. Position id
+    `${wallet}:${token}:${first_entry_trade_id}`.
+  - A sell with no earlier buy in the data (bought before the window, or received by transfer)
+    has no cost basis: it is recorded as an unmatched sell and gets no PnL. The demo wallet has 18.
+  - Token-to-token swaps follow TODO (sell of one, buy of the other). On the demo wallet these are
+    long-tail tokens paired against tokenized stocks on launchpads (stonkfun, letsbonk, pump-fun),
+    so some "positions" are in the tokenized stock used as the pair currency. Kept as TODO says.
+  - Excluding anomalous trades can leave a position OPEN when its exit swap was the anomalous one
+    (2 such on the demo wallet). Honest result of the exclusion rule.
+  - Fees and priority fees are not in the trade data and are not modelled.
+- Cross-check: compares Oasis realized PnL (closed + partial) with CoinGecko's per-token realized
+  PnL over the tokens where Oasis has realized PnL. Over 5% stores a reason built from flags in
+  the data (unmatched sells, still held, trade-count gap, full-history vs window, FIFO). Demo
+  wallet result: Oasis $5,119.54 vs CoinGecko $5,269.54 over 29 tokens, -2.8%, under threshold.
+  LIANG matches to the cent ($4,981.64).
+- `pnpm sync <wallet> [days]` at the repo root runs `server/scripts/sync.ts`.

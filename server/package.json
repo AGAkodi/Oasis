@@ -7,13 +7,20 @@
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",
-    "day0": "tsx scripts/day0.ts"
+    "day0": "tsx scripts/day0.ts",
+    "db:generate": "drizzle-kit generate",
+    "sync": "tsx scripts/sync.ts"
   },
   "dependencies": {
+    "@electric-sql/pglite": "0.6.3",
     "@oasis/shared": "workspace:*",
+    "drizzle-orm": "0.45.4",
+    "pg": "8.23.1",
     "zod": "4.6.7"
   },
   "devDependencies": {
+    "@types/pg": "8.23.1",
+    "drizzle-kit": "0.31.11",
     "tsx": "4.23.15"
   }
 }

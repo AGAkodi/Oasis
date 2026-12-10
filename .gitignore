@@ -27,3 +27,6 @@ server/.cache/
 Thumbs.db
 .vscode/
 .idea/
+
+# local database
+server/.data/
