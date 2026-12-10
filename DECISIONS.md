@@ -174,3 +174,47 @@ Differences from CLAUDE.md found at Day 0:
   wallet result: Oasis $5,119.54 vs CoinGecko $5,269.54 over 29 tokens, -2.8%, under threshold.
   LIANG matches to the cent ($4,981.64).
 - `pnpm sync <wallet> [days]` at the repo root runs `server/scripts/sync.ts`.
+
+## 2026-12-10: Phase 3, point-in-time features and evidence
+
+- Bands live in `packages/shared/src/bands.ts` as half-open ranges `[min, max)` with stable ids
+  (`lt_6`, `6_24`, `24_168`, `gte_168`, ...). Percent features (`ret_1h_prior`, `ret_24h_prior`,
+  `size_vs_hourly_vol`) are stored in percent units (45 = +45%), so agents and the grounding
+  validator see the same number a human would write.
+- **Closed-data rule.** A candle is usable only if it *closed* by the entry (`ts + interval <=
+  entry_ts`), not just opened before it. The candle containing the entry is dropped. On the real
+  fixture that candle traded $593k and spiked about 4x right after the entry; including it would
+  have leaked the outcome. `assertBefore(knownAt, entry_ts)` is called with the close time.
+- **Holder points.** The newest `holders_chart` point (labelled today 00:00) already equals the
+  live holder count, so a point labelled day D at 00:00 carries day D's count. A point is used only
+  once its period has ended (`ts + spacing <= entry_ts`; spacing 1 day for `days=30`, 7 days for
+  `max`). `days=30` is used when the entry is within 29 days of now, `max` otherwise.
+- Feature definitions (hourly candles, `before_timestamp = entry_ts`, limit 48):
+  - `ret_1h_prior` / `ret_24h_prior`: close of the last closed candle divided by the close of the
+    latest candle that closed 1 h / 24 h earlier, minus 1. Because the last closed candle can end
+    up to 59 minutes before the entry, the move ends at that close, not at the entry.
+  - `vol_24h_prior_usd`: sum of volumes of closed candles in the 24 h ending at that close.
+  - `size_vs_hourly_vol`: size / volume of the full clock hour before the entry's hour. Null if that
+    hour has no candle (no trades): the ratio would be infinite, and Oasis does not fill it.
+  - `pool_age_hours`: `(entry_ts - pool_created_at) / 3600`. Null if creation is after the entry.
+- **Current-only fields** (`liquidity_usd`, `gt_score`, `top10_pct`, `mint_authority`,
+  `freeze_authority`) follow CLAUDE.md section 7: used only for entries under 6 hours old, stored
+  with `point_in_time = false` and a note. This is a deliberate exception to non-negotiable 3,
+  written in CLAUDE.md itself; set `CURRENT_ONLY_MAX_AGE_HOURS = 0` to disable it. It does not
+  affect the demo wallet (newest entry is 2 Dec, all 28 are null with a reason).
+- **Outcomes kept apart.** Outcome metrics (return at exit, max adverse and favourable move during
+  the hold, SOL return over the same window) go to a separate `outcomes` table, never to
+  `evidence` or `snapshots`, so agents cannot be handed them. Resolution: 5-minute candles for
+  holds up to 72 h, hourly up to 990 h, daily beyond. MAE/MFE use candles overlapping the hold,
+  relative to the wallet's average entry price.
+- Evidence rows: one per feature value plus the raw inputs agents may quote (pool_created_at,
+  last close, close 1 h / 24 h before, prior hour volume, position size, entry price). Agent-facing
+  id is `e{row id}`. `retrieved_at` is the time of the call (a cached response may be older; for
+  closed candles the data cannot change).
+- **Finding on the demo wallet:** it mostly buys pools 0 to 0.3 h old (16 of 28 closed positions
+  have no closed hourly candle before entry), so `ret_1h_prior` is missing for 16 and
+  `ret_24h_prior` for 24. Pool age is present for all 28. TODO specifies hourly candles; a 5-minute
+  fallback for very young pools would fill some of these but is not in TODO, so not built.
+- `pnpm features <wallet>` builds snapshots and outcomes for a synced wallet. Demo wallet: 28 of 28
+  closed positions have an entry snapshot, 216 evidence rows, 0 dated after their entry, 132
+  CoinGecko calls on a cold cache, 0 on a warm one.

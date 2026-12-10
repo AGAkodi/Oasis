@@ -84,22 +84,22 @@ Acceptance: running `pnpm sync <wallet>` on the demo wallet fills trades and pos
 
 ## Phase 3: Point-in-time features and evidence
 
-- [ ] `packages/shared/bands.ts`: fixed bands.
+- [x] `packages/shared/bands.ts`: fixed bands.
   - `pool_age_hours`: under 6, 6 to 24, 24 to 168, over 168
   - `ret_1h_prior`: under -10%, -10 to 10%, 10 to 50%, over 50%
   - `ret_24h_prior`: under -20%, -20 to 20%, 20 to 100%, over 100%
   - `size_vs_hourly_vol`: under 1%, 1 to 5%, 5 to 20%, over 20%
   - `holder_count`: under 500, 500 to 2,000, 2,000 to 10,000, over 10,000
-- [ ] `features/entry.ts`: for each closed position compute, using only data with timestamp up to `entry_ts`:
+- [x] `features/entry.ts`: for each closed position compute, using only data with timestamp up to `entry_ts`:
   - `pool_age_hours` from `pool_created_at`
   - `ret_1h_prior`, `ret_24h_prior`, `vol_24h_prior_usd` from hourly candles with `before_timestamp = entry_ts`
   - `size_vs_hourly_vol` from size against the prior hour's volume
   - `holder_count` from the latest `holders_chart` point at or before entry (null if none)
   - `liquidity_usd`, `gt_score`, `top10_pct`, `mint_authority`, `freeze_authority` only if the entry is less than 6 hours old, otherwise null
-- [ ] `features/outcome.ts`: for scoring only, compute return at exit, max adverse and max favourable move during the hold, and the SOL return over the same window.
-- [ ] Store every value used as an `evidence` row with source, endpoint, asset, field, value, `as_of` and `retrieved_at`. Give each an id like `e12`.
-- [ ] Guard: a helper `assertBefore(ts, entry_ts)` used by every feature function. Any candle or point after entry throws.
-- [ ] Test: a fixture with a planted candle after entry must be excluded, and calling the feature code with it directly must throw.
+- [x] `features/outcome.ts`: for scoring only, compute return at exit, max adverse and max favourable move during the hold, and the SOL return over the same window.
+- [x] Store every value used as an `evidence` row with source, endpoint, asset, field, value, `as_of` and `retrieved_at`. Give each an id like `e12`.
+- [x] Guard: a helper `assertBefore(ts, entry_ts)` used by every feature function. Any candle or point after entry throws.
+- [x] Test: a fixture with a planted candle after entry must be excluded, and calling the feature code with it directly must throw.
 
 Acceptance: every closed position of the demo wallet has an entry snapshot. Nulls are shown as missing, never filled.
 

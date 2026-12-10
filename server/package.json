@@ -9,7 +9,8 @@
     "test": "vitest run",
     "day0": "tsx scripts/day0.ts",
     "db:generate": "drizzle-kit generate",
-    "sync": "tsx scripts/sync.ts"
+    "sync": "tsx scripts/sync.ts",
+    "features": "tsx scripts/features.ts"
   },
   "dependencies": {
     "@electric-sql/pglite": "0.6.3",

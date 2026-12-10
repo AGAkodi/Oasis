@@ -105,6 +105,8 @@ export const evidence = pgTable(
     asset: text('asset').notNull(),
     field: text('field').notNull(),
     value: jsonb('value'),
+    point_in_time: boolean('point_in_time').notNull().default(true),
+    note: text('note'),
     as_of: unix('as_of'),
     retrieved_at: unix('retrieved_at').notNull(),
   },
@@ -199,3 +201,13 @@ export const verdicts = pgTable(
   },
   (t) => [uniqueIndex('verdicts_wallet_seq_uq').on(t.wallet, t.seq)],
 );
+
+/**
+ * Outcome metrics (post-entry data, for scoring only). Kept out of `evidence` and `snapshots` so
+ * nothing after the entry can be handed to the agents.
+ */
+export const outcomes = pgTable('outcomes', {
+  position_id: text('position_id').primaryKey(),
+  metrics: jsonb('metrics').notNull(),
+  computed_at: unix('computed_at').notNull(),
+});

@@ -18,7 +18,8 @@
     "secret-scan": "node scripts/secret-scan.mjs",
     "secret-scan:history": "node scripts/secret-scan.mjs --history",
     "sync": "pnpm --filter @oasis/server run sync",
-    "day0": "pnpm --filter @oasis/server run day0"
+    "day0": "pnpm --filter @oasis/server run day0",
+    "features": "pnpm --filter @oasis/server run features"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
