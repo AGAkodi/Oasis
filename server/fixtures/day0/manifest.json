@@ -1,0 +1,138 @@
+{
+  "wallet": "CrasLJ9ywroFd2RN32qC4b2rdCu2tX5CSyBEFnuGSabJ",
+  "wallet_note": "Public wallet, not affiliated with Oasis.",
+  "generated_at": "2026-12-10T06:50:24.287Z",
+  "network_calls": 14,
+  "trades_90d": 114,
+  "entries": [
+    {
+      "name": "wallet_trades_w0_p0",
+      "endpoint": "/onchain/networks/solana/wallets/{address}/trades",
+      "url": "https://pro-api.coingecko.com/api/v3/onchain/networks/solana/wallets/CrasLJ9ywroFd2RN32qC4b2rdCu2tX5CSyBEFnuGSabJ/trades?from=2026-09-11T06%3A50&include_anomalous=true&per_page=300&to=2026-10-11T06%3A50",
+      "fetched_at": "2026-12-10T06:50:13.573Z",
+      "ok": true,
+      "schema_ok": true,
+      "status": 200
+    },
+    {
+      "name": "wallet_trades_w1_p0",
+      "endpoint": "/onchain/networks/solana/wallets/{address}/trades",
+      "url": "https://pro-api.coingecko.com/api/v3/onchain/networks/solana/wallets/CrasLJ9ywroFd2RN32qC4b2rdCu2tX5CSyBEFnuGSabJ/trades?from=2026-10-11T06%3A50&include_anomalous=true&per_page=300&to=2026-11-10T06%3A50",
+      "fetched_at": "2026-12-10T06:50:14.772Z",
+      "ok": true,
+      "schema_ok": true,
+      "status": 200
+    },
+    {
+      "name": "wallet_trades_w2_p0",
+      "endpoint": "/onchain/networks/solana/wallets/{address}/trades",
+      "url": "https://pro-api.coingecko.com/api/v3/onchain/networks/solana/wallets/CrasLJ9ywroFd2RN32qC4b2rdCu2tX5CSyBEFnuGSabJ/trades?from=2026-11-10T06%3A50&include_anomalous=true&per_page=300&to=2026-12-10T06%3A50",
+      "fetched_at": "2026-12-10T06:50:15.471Z",
+      "ok": true,
+      "schema_ok": true,
+      "status": 200
+    },
+    {
+      "name": "wallet_pnl",
+      "endpoint": "/onchain/wallets/{address}/pnl",
+      "url": "https://pro-api.coingecko.com/api/v3/onchain/wallets/CrasLJ9ywroFd2RN32qC4b2rdCu2tX5CSyBEFnuGSabJ/pnl?networks=solana&page=1&per_page=300",
+      "fetched_at": "2026-12-10T06:50:16.774Z",
+      "ok": true,
+      "schema_ok": true,
+      "status": 200
+    },
+    {
+      "name": "pool",
+      "endpoint": "/onchain/networks/solana/pools/{pool}",
+      "url": "https://pro-api.coingecko.com/api/v3/onchain/networks/solana/pools/J7SLUMCEDcFBZiXsJs2LzxNMhsW7Na4ywKEVLqyVhqvi",
+      "fetched_at": "2026-12-10T06:50:17.726Z",
+      "ok": true,
+      "schema_ok": true,
+      "status": 200
+    },
+    {
+      "name": "pool_ohlcv_hour_before_entry",
+      "endpoint": "/onchain/networks/solana/pools/{pool}/ohlcv/{timeframe}",
+      "url": "https://pro-api.coingecko.com/api/v3/onchain/networks/solana/pools/J7SLUMCEDcFBZiXsJs2LzxNMhsW7Na4ywKEVLqyVhqvi/ohlcv/hour?aggregate=1&before_timestamp=1796709378&currency=usd&limit=48&token=base",
+      "fetched_at": "2026-12-10T06:50:18.427Z",
+      "ok": true,
+      "schema_ok": true,
+      "status": 200,
+      "note": "48 hourly candles up to the first trade of the wallet in this token at 2026-12-08T05:56:18Z"
+    },
+    {
+      "name": "pool_ohlcv_minute5_after_entry",
+      "endpoint": "/onchain/networks/solana/pools/{pool}/ohlcv/{timeframe}",
+      "url": "https://pro-api.coingecko.com/api/v3/onchain/networks/solana/pools/J7SLUMCEDcFBZiXsJs2LzxNMhsW7Na4ywKEVLqyVhqvi/ohlcv/minute?aggregate=5&before_timestamp=1796795778&currency=usd&limit=300&token=base",
+      "fetched_at": "2026-12-10T06:50:19.493Z",
+      "ok": true,
+      "schema_ok": true,
+      "status": 200,
+      "note": "5-minute candles covering the 24 h after the first trade (outcome scoring)"
+    },
+    {
+      "name": "token_info",
+      "endpoint": "/onchain/networks/solana/tokens/{address}/info",
+      "url": "https://pro-api.coingecko.com/api/v3/onchain/networks/solana/tokens/h649hRTwuLGWh68BzEq8EZqburVdLoiX8ckRcV3pump/info",
+      "fetched_at": "2026-12-10T06:50:20.074Z",
+      "ok": true,
+      "schema_ok": true,
+      "status": 200
+    },
+    {
+      "name": "holders_chart_max",
+      "endpoint": "/onchain/networks/solana/tokens/{address}/holders_chart",
+      "url": "https://pro-api.coingecko.com/api/v3/onchain/networks/solana/tokens/h649hRTwuLGWh68BzEq8EZqburVdLoiX8ckRcV3pump/holders_chart?days=max",
+      "fetched_at": "2026-12-10T06:50:20.710Z",
+      "ok": true,
+      "schema_ok": true,
+      "status": 200
+    },
+    {
+      "name": "holders_chart_30",
+      "endpoint": "/onchain/networks/solana/tokens/{address}/holders_chart",
+      "url": "https://pro-api.coingecko.com/api/v3/onchain/networks/solana/tokens/h649hRTwuLGWh68BzEq8EZqburVdLoiX8ckRcV3pump/holders_chart?days=30",
+      "fetched_at": "2026-12-10T06:50:21.131Z",
+      "ok": true,
+      "schema_ok": true,
+      "status": 200,
+      "note": "days=30 is daily; days=max is weekly"
+    },
+    {
+      "name": "top_holders",
+      "endpoint": "/onchain/networks/solana/tokens/{address}/top_holders",
+      "url": "https://pro-api.coingecko.com/api/v3/onchain/networks/solana/tokens/h649hRTwuLGWh68BzEq8EZqburVdLoiX8ckRcV3pump/top_holders",
+      "fetched_at": "2026-12-10T06:50:21.563Z",
+      "ok": true,
+      "schema_ok": true,
+      "status": 200
+    },
+    {
+      "name": "token_price",
+      "endpoint": "/onchain/simple/networks/solana/token_price/{addresses}",
+      "url": "https://pro-api.coingecko.com/api/v3/onchain/simple/networks/solana/token_price/h649hRTwuLGWh68BzEq8EZqburVdLoiX8ckRcV3pump,So11111111111111111111111111111111111111112?include_total_reserve_in_usd=true",
+      "fetched_at": "2026-12-10T06:50:22.117Z",
+      "ok": true,
+      "schema_ok": true,
+      "status": 200
+    },
+    {
+      "name": "top_traders",
+      "endpoint": "/onchain/networks/solana/tokens/{token}/top_traders",
+      "url": "https://pro-api.coingecko.com/api/v3/onchain/networks/solana/tokens/h649hRTwuLGWh68BzEq8EZqburVdLoiX8ckRcV3pump/top_traders?include_address_label=true&sort=realized_pnl_usd_desc",
+      "fetched_at": "2026-12-10T06:50:22.989Z",
+      "ok": true,
+      "schema_ok": true,
+      "status": 200
+    },
+    {
+      "name": "sol_market_chart_range_90d",
+      "endpoint": "/coins/solana/market_chart/range",
+      "url": "https://pro-api.coingecko.com/api/v3/coins/solana/market_chart/range?from=1789109413&to=1796885413&vs_currency=usd",
+      "fetched_at": "2026-12-10T06:50:23.692Z",
+      "ok": true,
+      "schema_ok": true,
+      "status": 200
+    }
+  ]
+}

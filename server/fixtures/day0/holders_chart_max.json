@@ -1,0 +1,26 @@
+{
+  "data": {
+    "id": "cbb7df23-ff01-47ce-b380-bcd0d7adf528",
+    "type": "token_holders_snapshot",
+    "attributes": {
+      "token_holders_list": [
+        [
+          "2026-11-30T00:00:00.000Z",
+          55
+        ],
+        [
+          "2026-12-07T00:00:00.000Z",
+          343
+        ]
+      ]
+    }
+  },
+  "meta": {
+    "token": {
+      "name": "Justice for Liang Jie Cai",
+      "symbol": "LIANG",
+      "coingecko_coin_id": "justice-for-liang-jie-cai",
+      "address": "h649hRTwuLGWh68BzEq8EZqburVdLoiX8ckRcV3pump"
+    }
+  }
+}

@@ -38,26 +38,26 @@ Timeline guide:
 - [x] Create `DECISIONS.md` with a header and the first entry: the date the repo was created and that all code is new from 1 Dec 2026.
 - [x] Set up TypeScript strict config, ESLint, Prettier, Vitest in `server` and `packages/shared`.
 - [x] Add a secret-scan step (gitleaks or a simple grep for `CG-`, `gsk_`, base58 64-byte arrays) as a pnpm script and a GitHub Action.
-- [ ] Install the CoinGecko Agent Skill and MCP servers (`CLAUDE.md` section 4).
+- [x] Install the CoinGecko Agent Skill and MCP servers (`CLAUDE.md` section 4).
 - [x] Load env with a validated config module (`zod`), failing fast on missing required keys.
 
 Acceptance: `pnpm build` and `pnpm test` pass on an empty project. The secret scan passes.
 
 ## Phase 1: CoinGecko client and Day 0 gate
 
-- [ ] Build `server/src/coingecko/client.ts`: base URL, auth header, token-bucket limiter (400 per minute), retries with backoff on 429 and 5xx, disk cache in dev keyed by URL, `zod` validation per endpoint.
-- [ ] Write typed wrappers for every endpoint in `CLAUDE.md` section 7:
-  - [ ] `getWalletTrades(address, from, to, cursor?)` with automatic cursor paging and 30-day window splitting
-  - [ ] `getWalletPnl(address)`
-  - [ ] `getPoolOhlcv(pool, timeframe, aggregate, beforeTimestamp, limit)`
-  - [ ] `getPool(pool)`
-  - [ ] `getTokenInfo(token)`
-  - [ ] `getHoldersChart(token, days)`
-  - [ ] `getTopHolders(token)`
-  - [ ] `getTokenPrices(tokens[])`
-  - [ ] `getSolPriceRange(from, to)`
-- [ ] Write `scripts/day0.ts` that calls every wrapper once against a real active Solana wallet and its tokens, and saves raw JSON to `server/fixtures/`.
-- [ ] Find a demo wallet: use `/onchain/networks/solana/tokens/{token}/top_traders` on a few active long-tail tokens and pick a public wallet with 30 to 150 swaps in the last 90 days, at least 10 closed positions, and a mix of wins and losses. Record its address in `DECISIONS.md` and label it a public wallet everywhere it appears.
+- [x] Build `server/src/coingecko/client.ts`: base URL, auth header, token-bucket limiter (400 per minute), retries with backoff on 429 and 5xx, disk cache in dev keyed by URL, `zod` validation per endpoint.
+- [x] Write typed wrappers for every endpoint in `CLAUDE.md` section 7:
+  - [x] `getWalletTrades(address, from, to, cursor?)` with automatic cursor paging and 30-day window splitting
+  - [x] `getWalletPnl(address)`
+  - [x] `getPoolOhlcv(pool, timeframe, aggregate, beforeTimestamp, limit)`
+  - [x] `getPool(pool)`
+  - [x] `getTokenInfo(token)`
+  - [x] `getHoldersChart(token, days)`
+  - [x] `getTopHolders(token)`
+  - [x] `getTokenPrices(tokens[])`
+  - [x] `getSolPriceRange(from, to)`
+- [x] Write `scripts/day0.ts` that calls every wrapper once against a real active Solana wallet and its tokens, and saves raw JSON to `server/fixtures/`.
+- [x] Find a demo wallet: use `/onchain/networks/solana/tokens/{token}/top_traders` on a few active long-tail tokens and pick a public wallet with 30 to 150 swaps in the last 90 days, at least 10 closed positions, and a mix of wins and losses. Record its address in `DECISIONS.md` and label it a public wallet everywhere it appears.
 - [ ] GATE: Report which endpoints worked on the Analyst key, especially wallet trades and wallet PnL, plus any field that differs from `CLAUDE.md`. If wallet trades fails, propose Helius or Solana RPC swap parsing as the fallback and wait.
 
 Acceptance: fixtures exist for every endpoint, all `zod` schemas pass on them, the demo wallet is chosen.

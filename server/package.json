@@ -6,7 +6,8 @@
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "day0": "tsx scripts/day0.ts"
   },
   "dependencies": {
     "@oasis/shared": "workspace:*",

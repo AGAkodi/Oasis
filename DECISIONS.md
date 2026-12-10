@@ -70,3 +70,59 @@ Order applied: `CLAUDE.md` > `TODO.md` > research brief (kept outside the repo, 
 - The `claude` CLI is not installed on this machine (the desktop app is used), so instead of
   `claude mcp add` the two MCP servers are declared in a project-scoped `.mcp.json` (no secrets),
   which is what `claude mcp add --scope project` writes. They load on the next session start.
+
+## 2026-12-10: Phase 1, CoinGecko client and Day 0
+
+- MCP servers (`coingecko`, `coingecko-docs`) confirmed loaded in session 2; install box ticked.
+- Trade-history path: CoinGecko `wallets/{address}/trades` works on the hackathon Analyst key.
+  No Helius/RPC fallback needed.
+- Wallet PnL (`/onchain/wallets/{address}/pnl?networks=solana`) also works on the Analyst key
+  (SPEC's "Enterprise only" was wrong). Still used only as a cross-check.
+- Client: plain `fetch` + `zod` (no SDK). Token bucket 400/min with burst capacity 40, so any
+  60 s window allows at most 440 calls (plan limit 500). Retries 429, 5xx and network errors,
+  4 tries total, backoff 500 ms x 2^n plus up to 100% jitter, honouring `Retry-After`. Other 4xx
+  fail at once. Disk cache in dev only (`server/.cache/http`, keyed by full URL; the key is a
+  header so never in the URL). Policies: closed candles and closed trade windows permanent; live
+  pool/token/PnL data 10 min; holders chart 1 h; live token prices never cached.
+- Logger writes JSON lines to stderr (stdout is reserved for the MCP stdio transport). No pino.
+- Schemas use `z.looseObject`: required fields typed strictly (fail loudly), extra fields allowed.
+  Decimal values stay strings as returned and are parsed at use.
+
+Differences from CLAUDE.md found at Day 0:
+
+1. Wallet trades exclude anomalous trades unless `include_anomalous=true`. Oasis always sends it,
+   so it can exclude them itself and count them (CLAUDE.md section 7). Extra fields not listed in
+   CLAUDE.md: `block_number`, `tx_from_address`, `price_*_in_currency_token`.
+2. Wallet trades reject a `to` in the future (400 "Invalid range"). Window ends are floored to the
+   minute, never rounded up. A trade in the last <60 s before "now" is picked up by the next sync.
+3. OHLCV `before_timestamp` returns the candle that *contains* the timestamp, and per the docs
+   that candle "may include trades after this timestamp". Confirmed on the fixture: entry at
+   05:56:18, newest candle opens 05:00. Phase 3 must drop any candle with
+   `ts + interval > entry_ts` (the `assertBefore` guard will check candle close, not open).
+   OHLCV also takes a `token` param (`base`/`quote`/address); the traded token may be the quote
+   side of a pool, so the wrapper exposes it.
+4. `holders_chart` points are `[ISO timestamp, count]`, not unix timestamps, at daily resolution
+   for `days=30` but weekly for `days=max` (2 points for the demo token). Phase 3 will use `30` for
+   entries within 30 days and `max` otherwise, and store the point's own date as `as_of`.
+5. `token_info.mint_authority` / `freeze_authority` are `"yes"`/`"no"` strings, not addresses.
+6. Onchain `token_price` accepts up to 100 addresses per call on Analyst.
+7. `pool` has `reserve_in_usd` only (no per-token reserves); that is the liquidity figure.
+
+## 2026-12-10: Demo wallet (public wallet)
+
+- Demo wallet: `CrasLJ9ywroFd2RN32qC4b2rdCu2tX5CSyBEFnuGSabJ`. A public Solana wallet, not
+  affiliated with Oasis, labelled as a public wallet wherever it appears.
+- How chosen: took 10 active long-tail tokens from `/onchain/networks/solana/trending_pools`,
+  pulled `top_traders` for each (sorted by realized PnL and by buy volume), kept unlabelled traders
+  with 2 to 25 trades in that token (drops bots and CEX/LP wallets), then counted each candidate's
+  swaps over 90 days. Of 11 candidates, this one fits best: 114 swaps from 11 Sep to 8 Dec 2026
+  (5 flagged anomalous), 40 non-quote tokens, 33 both bought and sold (so well over 10 closed
+  positions), roughly half of those in profit by a quick in/out USD comparison (not Oasis's PnL).
+  CoinGecko reports realized PnL $7,378.72 over 57 tokens (all-time, not just 90 days).
+- Backups for phase 12 tests: `EtXTBj39AkDWoR5oji6Wv7bVjqBeQwHPMEH9AKdJwqWx` (47 swaps, 7
+  round-trip tokens, "few swaps") and `BgBmttsmMJ77LPMresWREKUeeVBbRYAQdz8aWjfifS88` (525 swaps,
+  "very active"). Both public wallets.
+- Day 0 fixtures: `server/fixtures/day0/` (14 raw responses + `manifest.json` with URL, time and
+  status per call; no keys). Demo token for single-token fixtures: LIANG
+  `h649hRTwuLGWh68BzEq8EZqburVdLoiX8ckRcV3pump`, pool `J7SLUMCEDcFBZiXsJs2LzxNMhsW7Na4ywKEVLqyVhqvi`
+  (the wallet's most-traded token).
