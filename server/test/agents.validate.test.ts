@@ -157,3 +157,14 @@ describe('runGrounded', () => {
     expect(r.dropped_claims).toEqual([bad]);
   });
 });
+
+describe('band edges', () => {
+  it('a cited feature value also grounds the edges of its fixed bands, nothing else', async () => {
+    const { checkText } = await import('../src/agents/validate.js');
+    const ev = new Map([['e1', { id: 'e1', field: 'pool_age_hours', value: 0.716, as_of: null }]]);
+    expect(checkText('pool was under 6 hours old (0.716 h)', ['e1'], ev, 'c')).toEqual([]);
+    expect(checkText('pool was 3.4 hours old', ['e1'], ev, 'c')).toHaveLength(1);
+    const other = new Map([['e2', { id: 'e2', field: 'close_usd', value: 0.5, as_of: null }]]);
+    expect(checkText('under 6', ['e2'], other, 'c')).toHaveLength(1);
+  });
+});

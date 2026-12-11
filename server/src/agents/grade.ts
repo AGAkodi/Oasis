@@ -97,6 +97,8 @@ export interface GradeOutcome {
   partially_grounded: boolean;
   similar: number;
   grade_id: number;
+  /** Evidence-check errors that led to dropped claims, prefixed by agent. Empty when fully grounded. */
+  grounding_errors: string[];
 }
 
 /** Grade one closed position (autopsy). Requires its entry snapshot. */
@@ -240,6 +242,13 @@ export async function gradePosition(
     partially_grounded: debate.partially_grounded,
     similar: similar.length,
     grade_id: row?.id ?? -1,
+    grounding_errors: (
+      [
+        ['bull', debate.bull],
+        ['bear', debate.bear],
+        ['judge', debate.judge],
+      ] as const
+    ).flatMap(([who, g]) => g.errors.map((e) => `${who}: ${e}`)),
   };
 }
 

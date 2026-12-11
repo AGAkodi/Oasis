@@ -20,12 +20,28 @@ export const configSchema = z.object({
   GROQ_API_KEY: optionalString,
   LLM_MODEL_DEBATE: optionalString,
   LLM_MODEL_JUDGE: optionalString,
+  /** Optional Groq reasoning_effort for reasoning models (e.g. gpt-oss). Lower uses fewer tokens. */
+  LLM_REASONING_EFFORT: z.preprocess(
+    emptyToUndefined,
+    z.enum(['low', 'medium', 'high']).optional(),
+  ),
   DATABASE_URL: optionalString,
   SOLANA_RPC_URL: z.preprocess(emptyToUndefined, z.url().default('https://api.devnet.solana.com')),
   OASIS_PROGRAM_ID: optionalString,
   AGENT_KEYPAIR_PATH: optionalString,
   PUBLIC_BASE_URL: z.preprocess(emptyToUndefined, z.url().optional()),
   TELEGRAM_BOT_TOKEN: optionalString,
+  /** Phase 5 rule proposal thresholds. min_n is never allowed below 5. */
+  PATTERN_MIN_N: z.preprocess(emptyToUndefined, z.coerce.number().int().min(5).default(5)),
+  PATTERN_MAX_WIN_RATE: z.preprocess(
+    emptyToUndefined,
+    z.coerce.number().min(0).max(1).default(0.3),
+  ),
+  /** analyze_wallet stops grading after this many seconds and reports what is left. */
+  GRADE_BUDGET_SECONDS: z.preprocess(
+    emptyToUndefined,
+    z.coerce.number().int().min(10).default(240),
+  ),
   NODE_ENV: z.preprocess(emptyToUndefined, z.string().default('development')),
 });
 

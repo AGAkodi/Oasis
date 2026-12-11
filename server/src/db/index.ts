@@ -1,4 +1,4 @@
-import { mkdirSync } from 'node:fs';
+import { closeSync, mkdirSync, openSync, readFileSync, unlinkSync, writeSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { PGlite } from '@electric-sql/pglite';
@@ -17,6 +17,8 @@ export interface DbHandle {
   db: Db;
   kind: 'postgres' | 'pglite';
   close(): Promise<void>;
+  /** Make writes durable now. PGlite on disk can lose unflushed writes if the process is killed. */
+  checkpoint(): Promise<void>;
 }
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -35,17 +37,75 @@ export async function openDb(url?: string): Promise<DbHandle> {
     const pool = new pg.Pool({ connectionString: url, max: 5 });
     const db = drizzleNodePg(pool, { schema });
     await migrateNodePg(db, { migrationsFolder: MIGRATIONS });
-    return { db: db as unknown as Db, kind: 'postgres', close: () => pool.end() };
+    return {
+      db: db as unknown as Db,
+      kind: 'postgres',
+      close: () => pool.end(),
+      checkpoint: async () => {},
+    };
   }
   let client: PGlite;
+  let releaseLock = () => {};
   if (url === 'memory:') {
     client = new PGlite();
   } else {
     const dir = url ? resolve(url.replace(/^pglite:/, '')) : DEFAULT_PGLITE_DIR;
     mkdirSync(dir, { recursive: true });
+    releaseLock = acquireLock(`${dir}.lock`);
     client = new PGlite(dir);
   }
   const db = drizzlePglite(client, { schema });
   await migratePglite(db, { migrationsFolder: MIGRATIONS });
-  return { db: db as unknown as Db, kind: 'pglite', close: () => client.close() };
+  return {
+    db: db as unknown as Db,
+    kind: 'pglite',
+    close: async () => {
+      await client.close();
+      releaseLock();
+    },
+    checkpoint: async () => {
+      await client.exec('CHECKPOINT');
+    },
+  };
+}
+
+const alive = (pid: number) => {
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch {
+    return false;
+  }
+};
+
+/**
+ * One process per on-disk PGlite store. Two processes writing the same store corrupt it (seen on
+ * 2026-12-11), so a second open fails loudly. A lock left by a dead process is taken over.
+ */
+export function acquireLock(path: string): () => void {
+  for (let i = 0; i < 2; i++) {
+    try {
+      const fd = openSync(path, 'wx');
+      writeSync(fd, String(process.pid));
+      closeSync(fd);
+      return () => {
+        try {
+          unlinkSync(path);
+        } catch {
+          // already gone
+        }
+      };
+    } catch (e) {
+      if ((e as NodeJS.ErrnoException).code !== 'EEXIST') throw e;
+      const pid = Number(readFileSync(path, 'utf8'));
+      if (Number.isInteger(pid) && pid > 0 && alive(pid)) {
+        throw new Error(
+          `The local database is in use by process ${pid}. Stop it first; two processes writing one PGlite store corrupt it.`,
+          { cause: e },
+        );
+      }
+      unlinkSync(path); // stale lock from a dead process
+    }
+  }
+  throw new Error(`Could not take the database lock ${path}`);
 }

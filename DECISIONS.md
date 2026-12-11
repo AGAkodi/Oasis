@@ -250,11 +250,39 @@ Differences from CLAUDE.md found at Day 0:
   - A number matches a cited evidence value if within 1%, or equal to the value rounded to 2
     significant figures. Magnitudes are compared so "down 52%" can render -52. No unit scaling (a
     fraction is never matched to a percent).
+  - Citing a feature value (e.g. pool_age_hours) also allows the edges of that feature's fixed
+    bands (6, 24, 168), so "under 6 hours" is grounded. Edges are definitions, not data; any other
+    number still has to match. Added after the first run dropped many such claims.
   - Dates/times in text must appear in a cited item's string value or `as_of`.
   - Claims are checked against their own `evidence_ids`; `stance` and `invalidation` against all
     provided evidence; the Judge's `reason` against its `deciding_evidence_ids`, which must exist.
   - One retry with the errors appended; then failing claims are dropped, failing text fields are
     blanked, unknown deciding ids removed, and the grade is marked `partially_grounded`.
 - Debate core (`agents/debate.ts`) is shared by autopsy grading and, in phase 8, `check_trade`.
-  Bull and Bear run in parallel, then the Judge sees their grounded outputs.
+  Bull then Bear run one after the other (they share one model's per-minute token budget), then
+  the Judge sees their grounded outputs.
 - Vitest `hookTimeout` raised to 60 s: several PGlite instances starting in parallel exceeded 10 s.
+
+- 2026-12-10: Groq free tier allows 8000 tokens per minute per model, and the first grading run hit
+  429s with no Retry-After header. The provider now (a) waits on 429 using Retry-After, else the
+  "try again in Xs" text in the body, else 10 s, capped at 90 s, up to 30 waits per call (8 ran out on ~4.6k-token prompts), and these
+  waits do not use up the single output retry; (b) on invalid JSON or a schema failure, retries once
+  with the bad reply and the errors fed back; (c) caps output at 1800 tokens (Groq counts prompt + cap against the 8000 limit, so a 3000 cap made
+  retries impossible to fit) and sends compact JSON; a request that can never fit fails at once.
+  (d) on a dropped connection or timeout, backs off 5, 10, 20, 40, 60 s and resends without using
+  the retry (the dev machine's connection drops intermittently).
+  Grading is therefore slow (minutes per position) but every grade is complete and validated.
+- 2026-12-11: Groq free tier also caps each model at 200,000 tokens per day. A full grade (Bull,
+  Bear, Judge, retries) uses roughly 25-30k tokens, so about 7 positions fit per day. The human
+  chose to stay on the free tier, so demo-wallet grading runs in daily batches and finishes around
+  14 Dec. The phase 4 "Run grading" box stays unticked until every closed position is graded; later
+  phases proceed meanwhile because none of them needs every grade. A daily-limit 429 now fails at
+  once with a clear message instead of waiting.
+- 2026-12-11: Incident. Stopping a background grading run stopped only its shell, not the node
+  process. Three grading runs then wrote the same on-disk PGlite store at once, which corrupted it
+  (duplicate evidence ids, unreadable grade rows) and spent the daily Groq budget three times over.
+  Fix: the damaged store is kept as `server/.data/pglite-corrupt-20261211` (untracked), the wallet
+  was re-synced and re-snapshotted into a fresh store from the CoinGecko disk cache (same 28 closed
+  positions, same $71.82 realized PnL), and all grades are redone, because a grade whose cited
+  evidence ids may point at the wrong rows cannot be trusted (non-negotiable 4). `openDb` now takes
+  a lock file per PGlite store and refuses a second process; grading checkpoints after each grade.

@@ -56,10 +56,109 @@ describe('GroqProvider', () => {
     await expect(p.complete([], schema, { model: 'm' })).resolves.toMatchObject({
       data: { ok: true },
     });
-    expect(slept).toEqual([7000]);
+    expect(slept).toEqual([7250]);
   });
 
   it('strips code fences', () => {
     expect(parseJsonLoose('```json\n{"a":1}\n```')).toEqual({ a: 1 });
+  });
+});
+
+describe('rate limits and output retries', () => {
+  it('reads Groq "try again in" text when there is no Retry-After header', async () => {
+    const { rateLimitWaitMs } = await import('../src/agents/llm.js');
+    expect(rateLimitWaitMs(null, 'Please try again in 25.807499999s. Need more tokens?')).toBe(
+      26058,
+    );
+    expect(rateLimitWaitMs(null, 'try again in 1m2.5s')).toBe(62750);
+    expect(rateLimitWaitMs('3', '')).toBe(3250);
+    expect(rateLimitWaitMs(null, 'no hint')).toBe(10000);
+  });
+
+  it('does not spend the retry on rate limits, and feeds schema errors back', async () => {
+    const sent: { messages: { role: string; content: string }[] }[] = [];
+    const responses = [
+      new Response('Please try again in 1.5s.', { status: 429 }),
+      new Response('Please try again in 1.5s.', { status: 429 }),
+      reply('{"wrong":1}'),
+      reply('{"ok":true}'),
+    ];
+    const p = new GroqProvider(
+      'k',
+      (async (_u: unknown, init?: RequestInit) => {
+        sent.push(JSON.parse(String(init?.body)));
+        return responses.shift()!;
+      }) as unknown as typeof fetch,
+      silentLogger,
+      undefined,
+      async () => {},
+    );
+    await expect(
+      p.complete([{ role: 'user', content: 'q' }], schema, { model: 'm' }),
+    ).resolves.toMatchObject({ data: { ok: true } });
+    expect(sent).toHaveLength(4);
+    const last = sent[3]!.messages;
+    expect(last.at(-1)!.content).toMatch(/failed schema/);
+    expect(last.at(-2)!.role).toBe('assistant');
+  });
+});
+
+describe('requests larger than the limit', () => {
+  it('detects a request that can never fit the per-minute limit', async () => {
+    const { exceedsLimit } = await import('../src/agents/llm.js');
+    expect(exceedsLimit('TPM: Limit 8000, Used 2000, Requested 8622. Please try again')).toBe(true);
+    expect(exceedsLimit('TPM: Limit 8000, Used 5163, Requested 4622. Please try again')).toBe(
+      false,
+    );
+    expect(exceedsLimit('no numbers')).toBe(false);
+  });
+});
+
+describe('network errors', () => {
+  it('backs off and resends on fetch failed without using the retry', async () => {
+    const slept: number[] = [];
+    let calls = 0;
+    const p = new GroqProvider(
+      'k',
+      (async () => {
+        calls++;
+        if (calls <= 3) throw new TypeError('fetch failed', { cause: new Error('ECONNRESET') });
+        return reply('{"ok":true}');
+      }) as unknown as typeof fetch,
+      silentLogger,
+      undefined,
+      async (ms) => {
+        slept.push(ms);
+      },
+    );
+    await expect(p.complete([], schema, { model: 'm' })).resolves.toMatchObject({
+      data: { ok: true },
+    });
+    expect(slept).toEqual([5000, 10000, 20000]);
+  });
+
+  it('gives up after the network retry budget plus the normal retry', async () => {
+    const { MAX_NET_RETRIES } = await import('../src/agents/llm.js');
+    let calls = 0;
+    const p = new GroqProvider(
+      'k',
+      (async () => {
+        calls++;
+        throw new TypeError('fetch failed');
+      }) as unknown as typeof fetch,
+      silentLogger,
+      undefined,
+      async () => {},
+    );
+    await expect(p.complete([], schema, { model: 'm' })).rejects.toThrow(/fetch failed/);
+    expect(calls).toBe(MAX_NET_RETRIES + 2);
+  });
+});
+
+describe('daily limits', () => {
+  it('recognises a tokens-per-day limit, not a per-minute one', async () => {
+    const { isDailyLimit } = await import('../src/agents/llm.js');
+    expect(isDailyLimit('on tokens per day (TPD): Limit 200000, Used 199103')).toBe(true);
+    expect(isDailyLimit('on tokens per minute (TPM): Limit 8000, Used 5163')).toBe(false);
   });
 });

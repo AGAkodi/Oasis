@@ -13,7 +13,7 @@ const p = (
   id: string,
   entry: number,
   exit: number | null,
-  b: Partial<typeof bands>,
+  b: Partial<Record<keyof typeof bands, string | null>>,
 ): BandedPosition => ({
   id,
   token: id,

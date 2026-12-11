@@ -1,3 +1,4 @@
+import { BANDS, FEATURE_KEYS, type FeatureKey } from '@oasis/shared';
 import type { AgentOutput, Claim } from './schemas.js';
 
 /**
@@ -79,8 +80,19 @@ export function numberMatches(written: number, v: number): boolean {
 }
 
 /** Numbers an evidence item can ground: its numeric value, or numbers inside a string value. */
+/**
+ * Band edges of a feature, e.g. 6 and 24 for pool_age_hours. Citing a feature's value also lets a
+ * claim quote the edges of its fixed bands ("under 6 h"): they are definitions, not data.
+ */
+function bandEdges(field: string): number[] {
+  if (!(FEATURE_KEYS as readonly string[]).includes(field)) return [];
+  return BANDS[field as FeatureKey].flatMap((b) =>
+    [b.min, b.max].filter((x): x is number => x !== null),
+  );
+}
+
 export function evidenceNumbers(item: EvidenceItem): number[] {
-  if (typeof item.value === 'number') return [item.value];
+  if (typeof item.value === 'number') return [item.value, ...bandEdges(item.field)];
   if (typeof item.value === 'string') {
     const nums = extractNumbers(item.value.replace(DATE_TOKEN, ' ')).map((n) => n.value);
     return nums;

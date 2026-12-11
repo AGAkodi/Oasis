@@ -53,7 +53,8 @@ export async function runDebate(
   input: DebateInput,
 ): Promise<DebateResult> {
   const allIds = [...input.evidence.keys()];
-  const userJson = JSON.stringify(input.payload, null, 1);
+  // Compact JSON: free-tier token-per-minute limits are tight.
+  const userJson = JSON.stringify(input.payload);
 
   const agent = <T extends AgentOutput>(
     role: AgentRole,
@@ -87,7 +88,9 @@ export async function runDebate(
       (o) => validateOutput(o, input.evidence, debateFields(o)),
       blankField,
     );
-  const [bull, bear] = await Promise.all([grounded('bull'), grounded('bear')]);
+  // Sequential, not parallel: both use the same model and its per-minute token budget.
+  const bull = await grounded('bull');
+  const bear = await grounded('bear');
 
   const debateText =
     `BULL (grounded${bull.partially_grounded ? ', some claims removed' : ''}):\n${JSON.stringify(bull.output)}\n\n` +

@@ -24,7 +24,7 @@ const regradeAll = process.argv.includes('--all');
 const log = createLogger({ component: 'grade' });
 const config = loadConfig();
 const { llm, models } = createLlm(config, log);
-const { db, close } = await openDb(config.DATABASE_URL);
+const { db, close, checkpoint } = await openDb(config.DATABASE_URL);
 
 try {
   const rows = await db
@@ -39,9 +39,11 @@ try {
     if (!regradeAll && existing.has(id)) continue;
     try {
       const r = await gradePosition(db, llm, models, id, { log });
+      await checkpoint();
       console.log(
         `${r.verdict.padEnd(10)} similar=${r.similar} ${r.partially_grounded ? 'partially_grounded ' : ''}${id.split(':')[1]?.slice(0, 8)}`,
       );
+      for (const e of r.grounding_errors) console.log(`    dropped: ${e}`);
     } catch (e) {
       failures.push(`${id}: ${e instanceof Error ? e.message : String(e)}`);
       console.log(`FAILED ${id}: ${e instanceof Error ? e.message : String(e)}`);

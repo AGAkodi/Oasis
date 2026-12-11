@@ -11,10 +11,15 @@
     "db:generate": "drizzle-kit generate",
     "sync": "tsx scripts/sync.ts",
     "features": "tsx scripts/features.ts",
-    "grade": "tsx scripts/grade.ts"
+    "grade": "tsx scripts/grade.ts",
+    "analyze": "tsx scripts/analyze.ts",
+    "mcp": "tsx src/mcp/main.ts",
+    "mcp:http": "tsx src/mcp/main.ts --http",
+    "start": "node dist/mcp/main.js --http"
   },
   "dependencies": {
     "@electric-sql/pglite": "0.6.3",
+    "@modelcontextprotocol/sdk": "1.32.2",
     "@oasis/shared": "workspace:*",
     "drizzle-orm": "0.45.4",
     "pg": "8.23.1",
