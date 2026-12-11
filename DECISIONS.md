@@ -510,3 +510,10 @@ Differences from CLAUDE.md found at Day 0:
 - Hosted MCP in clients (2026-12-11): the user confirmed the hosted URL works from Claude via the
   project `.mcp.json`. `.cursor/mcp.json` holds the same URL; it was not run in Cursor itself.
   Cursor speaks the same Streamable HTTP transport the MCP SDK client check used.
+
+## Phase 12: hardening (2026-12-11)
+
+- Full-history secret scan: 20 commits, no real secret. It flagged only the made-up
+  `CG-abcdefghijklmnopqrstuvwxyz` placeholder in commit a953225's health test (since replaced).
+  Nothing was pushed, but rewriting history for a fake value is not worth the risk, so the
+  scanner allows that exact string only; any other `CG-` value still fails it.

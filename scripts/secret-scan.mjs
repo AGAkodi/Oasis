@@ -21,6 +21,10 @@ const RULES = [
   },
 ];
 
+// Known fake values, never real keys: the alphabet placeholder once used in server/test/health.test.ts
+// (commit a953225). Matched exactly, so a real key is still caught.
+const ALLOW = [/^CG-abcdefghijklmnopqrstuvwxyz(?:123)?$/];
+
 const FORBIDDEN_FILES = [
   /(^|\/)\.env$/,
   /(^|\/)\.env\.(?!example$)[^/]+$/,
@@ -33,11 +37,18 @@ const MAX_BYTES = 5 * 1024 * 1024;
 const git = (args) => execFileSync('git', args, { encoding: 'utf8', maxBuffer: 1 << 30 });
 const findings = [];
 
+function allowed(line, re) {
+  const all =
+    line.match(new RegExp(re.source, re.flags.includes('g') ? re.flags : re.flags + 'g')) ?? [];
+  return all.length > 0 && all.every((m) => ALLOW.some((a) => a.test(m)));
+}
+
 function scanText(label, text) {
   const lines = text.split(/\r?\n/);
   lines.forEach((line, i) => {
     for (const rule of RULES)
-      if (rule.re.test(line)) findings.push(`${label}:${i + 1}  ${rule.name}`);
+      if (rule.re.test(line) && !allowed(line, rule.re))
+        findings.push(`${label}:${i + 1}  ${rule.name}`);
   });
 }
 

@@ -250,7 +250,7 @@ Acceptance: live MCP URL and live web URL both work for the demo wallet.
 - [ ] Run `analyze_wallet` on two more public wallets: one with few swaps, one very active. Fix any crash. Handle a wallet with zero swaps cleanly.
 - [ ] Check rate limiting holds under a full 90-day analysis.
 - [ ] Check every tool output and page carries attribution and the disclaimer.
-- [ ] Run the secret scan on the full history.
+- [x] Run the secret scan on the full history.
 - [ ] Review all UI and tool text for words like "guaranteed", "predict", "edge", "advice" and remove them.
 
 Acceptance: green test run, no secrets, no crashes on the three test wallets.
