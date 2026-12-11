@@ -466,3 +466,25 @@ Differences from CLAUDE.md found at Day 0:
   devnet by `pnpm settle`, both CAUTION -> RIGHT (returns +0.41% and +0.50%, under the 1% cost);
   on-chain result 1 for both; `get_track_record` shows them (docs/examples/get_track_record.json).
   Both were fallback CAUTIONs without agents, so this proves the mechanism, not the agents' skill.
+
+## Phase 10: web app (2026-12-11)
+
+- Next.js 16.5.1 (App Router), React 19.3.1, `@solana/wallet-adapter-react` 0.15.40 with
+  `-react-ui` 0.9.40 and `@solana/web3.js` 1.99.0, as CLAUDE.md and TODO.md ask. The installed
+  solana-dev skill prefers `@solana/kit` + `@solana/react`; CLAUDE.md wins. Phantom, Solflare and
+  Backpack are picked up through the Wallet Standard, so `wallets={[]}`. `bs58` 6 and `buffer` 6
+  satisfy the adapter's peer dependency and web3.js's Buffer use in the browser.
+- The web app builds `upsert_rulebook` by hand (IDL discriminator, 32-byte hash, u16 LE count)
+  instead of bundling Anchor. A shared test vector checks it byte for byte against Anchor's own
+  coder (`server/test/chain.encoding.test.ts`, `web/test/rulebook.test.ts`), and the PDA too.
+- The server computes the new rule set and its hash (`GET /api/rules?...&add=&remove=`); the
+  trader signs that hash in their own wallet. `POST /api/rules/accepted` changes the DB only when
+  the trader's on-chain rulebook now holds the hash of the changed set: the chain is the proof, the
+  request body is not. Rules removed by the trader become REMOVED.
+- CORS on `/api/*` only for `WEB_ORIGIN`. No CoinGecko call or key in the web app: all data comes
+  from the server API.
+- Design: one accent colour (teal `#0f7a6c`, the wallet button restyled to match), tables scroll
+  inside their cards on mobile widths.
+- Acceptance (a wallet signs a rule change on devnet, seen in `get_rulebook` and on the record
+  page) needs a wallet the user controls that has proposed rules, signed in a browser wallet. The
+  demo wallet is public and not the user's, so it cannot sign its own rulebook. Pending the user.

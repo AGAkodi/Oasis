@@ -216,23 +216,23 @@ Acceptance: at least one verdict has been committed and settled on devnet, and `
 
 ## Phase 10: Web app
 
-- [ ] Next.js app in `web/` with Solana wallet adapter (Phantom, Solflare, Backpack), devnet.
-- [ ] `/sign?wallet=...&add=...&remove=...`:
+- [x] Next.js app in `web/` with Solana wallet adapter (Phantom, Solflare, Backpack), devnet.
+- [x] `/sign?wallet=...&add=...&remove=...`:
   - Fetch proposed and accepted rules plus backtests from the server API.
   - Show the rule diff with each rule's n, losses avoided, gains missed, net effect.
   - The connected wallet must match `wallet`, otherwise show an error.
   - Build and send `upsert_rulebook` with the new rules hash. Show the transaction link.
   - After confirmation, call the server to mark the rules accepted and store the on-chain version.
-- [ ] `/record/[wallet]`:
+- [x] `/record/[wallet]`:
   - Scoreboard (actual, follow the Judge, hold SOL, with n).
   - Top patterns with n and the trades behind each.
   - Accepted rules with their on-chain version and PDA link.
   - Verdicts with decision, committed and settled transaction links, return, result, and any seq gaps.
-- [ ] Footer on every page: "Data by CoinGecko" following the attribution guide, and "Scores, rules and verdicts are Oasis's own analysis, not CoinGecko data or financial advice."
-- [ ] Server HTTP API for the web app (`/api/rules`, `/api/record`, `/api/rules/accepted`) with CORS limited to the web origin. The CoinGecko key never reaches the browser.
-- [ ] Clean, readable design. One accent colour. Works on mobile width.
+- [x] Footer on every page: "Data by CoinGecko" following the attribution guide, and "Scores, rules and verdicts are Oasis's own analysis, not CoinGecko data or financial advice."
+- [x] Server HTTP API for the web app (`/api/rules`, `/api/record`, `/api/rules/accepted`) with CORS limited to the web origin. The CoinGecko key never reaches the browser.
+- [x] Clean, readable design. One accent colour. Works on mobile width.
 
-Acceptance: a wallet can sign a rule change on devnet and see it reflected in `get_rulebook` and on the record page.
+Acceptance (PENDING: needs a user-controlled wallet): a wallet can sign a rule change on devnet and see it reflected in `get_rulebook` and on the record page.
 
 ## Phase 11: Deploy
 

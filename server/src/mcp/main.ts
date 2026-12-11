@@ -16,6 +16,7 @@ import { createLlm } from '../agents/llm.js';
 import { OasisChain, PROGRAM_ID, agentKeypair } from '../chain/client.js';
 import { commitWith, settleWith } from '../chain/commit.js';
 import { startSettler } from '../jobs/settler.js';
+import { ApiError, apiAccept, apiRecord, apiRules } from '../api/web.js';
 import { createCoinGeckoClient } from '../coingecko/index.js';
 import { loadConfig } from '../config.js';
 import { openDb } from '../db/index.js';
@@ -126,6 +127,40 @@ if (!args.includes('--http')) {
     if (url.pathname === '/health') {
       res.writeHead(200, { 'content-type': 'application/json' }).end('{"ok":true}');
       return;
+    }
+    if (url.pathname.startsWith('/api/')) {
+      // Web app API: CORS only for the configured web origin.
+      const origin = req.headers.origin;
+      const cors: Record<string, string> =
+        config.WEB_ORIGIN && origin === config.WEB_ORIGIN
+          ? {
+              'access-control-allow-origin': origin,
+              'access-control-allow-methods': 'GET, POST, OPTIONS',
+              'access-control-allow-headers': 'content-type',
+              vary: 'origin',
+            }
+          : {};
+      const send = (status: number, body: unknown) =>
+        res
+          .writeHead(status, { 'content-type': 'application/json', ...cors })
+          .end(JSON.stringify(body));
+      if (req.method === 'OPTIONS') return void res.writeHead(204, cors).end();
+      try {
+        if (req.method === 'GET' && url.pathname === '/api/rules')
+          return send(200, await apiRules(deps, url.searchParams));
+        if (req.method === 'GET' && url.pathname === '/api/record')
+          return send(200, await apiRecord(deps, url.searchParams));
+        if (req.method === 'POST' && url.pathname === '/api/rules/accepted') {
+          const out = await apiAccept(deps, await readJson(req));
+          await checkpoint();
+          return send(200, out);
+        }
+        return send(404, { error: 'Not found' });
+      } catch (e) {
+        if (e instanceof ApiError) return send(e.status, { error: e.message });
+        log.error('api error', { path: url.pathname, error: (e as Error).message });
+        return send(500, { error: 'Internal error' });
+      }
     }
     if (url.pathname !== '/mcp') {
       res.writeHead(404).end();

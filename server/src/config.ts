@@ -32,6 +32,8 @@ export const configSchema = z.object({
   /** The devnet agent key as a JSON byte array, for hosts without a key file (Railway). */
   AGENT_KEYPAIR_JSON: optionalString,
   PUBLIC_BASE_URL: z.preprocess(emptyToUndefined, z.url().optional()),
+  /** Origin of the web app allowed to call /api (CORS), e.g. https://oasis-web.up.railway.app */
+  WEB_ORIGIN: optionalString,
   TELEGRAM_BOT_TOKEN: optionalString,
   /** Phase 5 rule proposal thresholds. min_n is never allowed below 5. */
   PATTERN_MIN_N: z.preprocess(emptyToUndefined, z.coerce.number().int().min(5).default(5)),
