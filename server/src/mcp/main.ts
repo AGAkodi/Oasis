@@ -11,7 +11,8 @@ import { fileURLToPath } from 'node:url';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import { isInitializeRequest } from '@modelcontextprotocol/sdk/types.js';
-import { Keypair, PublicKey } from '@solana/web3.js';
+import { Connection, Keypair, PublicKey } from '@solana/web3.js';
+import { healthChecker } from '../api/health.js';
 import { createLlm } from '../agents/llm.js';
 import { OasisChain, PROGRAM_ID, agentKeypair } from '../chain/client.js';
 import { commitWith, settleWith } from '../chain/commit.js';
@@ -101,6 +102,8 @@ if (!args.includes('--http')) {
   } else {
     log.warn('settler not started: no program id or agent key');
   }
+  const rpc = new Connection(config.SOLANA_RPC_URL, 'confirmed');
+  const health = healthChecker({ db, cg: deps.cg, rpcSlot: () => rpc.getSlot() });
   const portArg = args[args.indexOf('--port') + 1];
   const port = Number(process.env.PORT ?? (args.includes('--port') ? portArg : 3000));
   const sessions = new Map<string, StreamableHTTPServerTransport>();
@@ -125,7 +128,10 @@ if (!args.includes('--http')) {
   createServer(async (req, res) => {
     const url = new URL(req.url ?? '/', 'http://localhost');
     if (url.pathname === '/health') {
-      res.writeHead(200, { 'content-type': 'application/json' }).end('{"ok":true}');
+      const h = await health();
+      res
+        .writeHead(h.ok ? 200 : 503, { 'content-type': 'application/json' })
+        .end(JSON.stringify(h));
       return;
     }
     if (url.pathname.startsWith('/api/')) {

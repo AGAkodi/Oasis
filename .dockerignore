@@ -15,7 +15,7 @@ server/.data
 server/.cache
 server/fixtures
 server/test
-web/*
-!web/package.json
+web/.next
+web/test
 docs
 .git
