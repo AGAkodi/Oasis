@@ -26,6 +26,11 @@ import { buildPositions } from '../ingest/positions.js';
 import { replacePositions } from '../ingest/store.js';
 import { loadTrades, syncTrades, MAX_LOOKBACK_DAYS } from '../ingest/syncTrades.js';
 import { silentLogger, type Logger } from '../log.js';
+import { loadAnalyzed } from '../patterns/analyze.js';
+import { reviewRules } from '../patterns/backtest.js';
+
+/** Latest closed positions used to review accepted rules. */
+export const REVIEW_POSITIONS = 50;
 import type { CommitRequest } from './check.js';
 import { analyzeWallet, type WalletAnalysis } from '../patterns/analyze.js';
 
@@ -40,7 +45,11 @@ export interface OasisDeps {
   checkpoint?: () => Promise<void>;
   now?: () => number;
   /** On-chain reads (devnet). Absent when no program is configured. */
-  chain?: { readRulebook(wallet: string): Promise<RulebookOnChain | null> };
+  chain?: {
+    readRulebook(wallet: string): Promise<RulebookOnChain | null>;
+    /** Next verdict sequence number on-chain (= verdicts committed for this wallet). */
+    nextSeq?(wallet: string): Promise<number>;
+  };
   /** Commit a verdict on devnet with the agent key. Absent when commits are not configured. */
   commit?: (req: CommitRequest) => Promise<{ seq: number; signature: string; pda: string }>;
 }
@@ -351,6 +360,12 @@ export async function getRulebookTool(deps: OasisDeps, wallet: string): Promise<
   const hash = rulebookHash(acceptedRules);
   const pda = rulebookPda(new PublicKey(wallet)).toBase58();
 
+  // Rule review (phase 9): re-run each accepted rule's backtest on the latest closed positions.
+  const latest = acceptedRules.length
+    ? await loadAnalyzed(deps.db, wallet, { maxPositions: REVIEW_POSITIONS })
+    : [];
+  const review = reviewRules(acceptedRules, latest);
+
   let onchain: RulebookOnChain | null = null;
   let chainNote: string;
   if (!deps.chain) {
@@ -382,6 +397,12 @@ export async function getRulebookTool(deps: OasisDeps, wallet: string): Promise<
       (r) =>
         `- PROPOSED ${(r.rule as Rule).action} ${(r.rule as Rule).id}: ${(r.rule as Rule).reason}`,
     ),
+    ...review
+      .filter((r) => r.flag_for_removal)
+      .map(
+        (r) =>
+          `REVIEW: ${r.rule_id} now has a negative backtest on the latest ${r.n} positions (net ${usd(r.net_effect_usd)}, skipped ${r.skipped}). Consider removing it with propose_rule_change.`,
+      ),
     chainNote,
     `${ATTRIBUTION}. ${DISCLAIMER}`,
   ];
@@ -396,6 +417,7 @@ export async function getRulebookTool(deps: OasisDeps, wallet: string): Promise<
       onchain: onchain,
       onchain_version: onchain?.version ?? null,
       hash_match: hashMatch,
+      review,
       onchain_note: chainNote,
     }),
     text: lines.join('\n'),

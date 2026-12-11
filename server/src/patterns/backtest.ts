@@ -58,3 +58,20 @@ export function backtestRules(rules: Rule[], positions: AnalyzedPosition[]): Bac
 
 export const backtestRule = (rule: Rule, positions: AnalyzedPosition[]) =>
   backtestRules([rule], positions);
+
+/**
+ * Rule review (phase 9): an accepted rule is flagged for removal when its backtest over the latest
+ * closed positions turns negative (it would have skipped more gains than losses it avoided).
+ */
+export function reviewRules(rules: Rule[], positions: AnalyzedPosition[]) {
+  return rules.map((r) => {
+    const b = backtestRule(r, positions);
+    return {
+      rule_id: r.id,
+      n: b.n,
+      skipped: b.skipped,
+      net_effect_usd: b.net_effect_usd,
+      flag_for_removal: b.n > 0 && b.net_effect_usd < 0,
+    };
+  });
+}

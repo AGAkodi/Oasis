@@ -65,3 +65,31 @@ export function commitWith(oc: OasisChain) {
     return run;
   };
 }
+
+/**
+ * Settle function for the settler. If the verdict is already settled on-chain (an earlier run
+ * landed but was not stored, or a dropped connection hid the result), it returns the latest
+ * transaction on that verdict instead of failing, so the DB catches up with the chain.
+ */
+export function settleWith(oc: OasisChain) {
+  const latestSig = async (user: PublicKey, seq: number) => {
+    const v = await oc.readVerdict(user, seq);
+    if (!v?.settled) return null;
+    const [sig] = await oc.connection.getSignaturesForAddress(verdictPda(user, seq), { limit: 1 });
+    return sig?.signature ?? null;
+  };
+  return async (wallet: string, seq: number, outcomePriceUsd: number | null, result: number) => {
+    const user = new PublicKey(wallet);
+    try {
+      return await oc.settleVerdict(user, seq, outcomePriceUsd, result);
+    } catch (e) {
+      const msg = String(e);
+      if (!/AlreadySettled/.test(msg) && !NETWORK.test(msg)) throw e;
+      if (NETWORK.test(msg)) await sleep(3000);
+      const signature = await latestSig(user, seq);
+      if (signature) return { signature };
+      if (NETWORK.test(msg)) return oc.settleVerdict(user, seq, outcomePriceUsd, result);
+      throw e;
+    }
+  };
+}

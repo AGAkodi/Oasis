@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Rule } from '@oasis/shared';
-import { backtestRule, backtestRules } from '../src/patterns/backtest.js';
+import { backtestRule, backtestRules, reviewRules } from '../src/patterns/backtest.js';
 import { minePatterns, type PatternStat } from '../src/patterns/mine.js';
 import { proposeRules } from '../src/patterns/propose.js';
 import { scoreboard } from '../src/patterns/scoreboard.js';
@@ -177,5 +177,38 @@ describe('proposeRules', () => {
       'pool_age_hours_between_24_168',
       'pool_age_hours_lt_6',
     ]);
+  });
+});
+
+describe('rule review', () => {
+  it('flags an accepted rule whose backtest on the latest positions turns negative', () => {
+    const manyHolders: Rule = {
+      id: 'holder_count_gte_500',
+      feature: 'holder_count',
+      op: '>=',
+      value: 500,
+      action: 'BLOCK',
+      reason: 'test rule',
+    };
+    // young: net +20 (see above), kept. manyHolders fires on C (win 30) and E (win 25):
+    // avoided 0, missed 55, net -55, flagged.
+    expect(reviewRules([young, manyHolders], P)).toEqual([
+      {
+        rule_id: 'pool_age_hours_lt_6',
+        n: 5,
+        skipped: 3,
+        net_effect_usd: 20,
+        flag_for_removal: false,
+      },
+      {
+        rule_id: 'holder_count_gte_500',
+        n: 5,
+        skipped: 2,
+        net_effect_usd: -55,
+        flag_for_removal: true,
+      },
+    ]);
+    // No positions: nothing to judge, never flagged.
+    expect(reviewRules([manyHolders], [])[0]?.flag_for_removal).toBe(false);
   });
 });

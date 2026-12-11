@@ -420,3 +420,49 @@ Differences from CLAUDE.md found at Day 0:
   `check_trade_69f791a2.json`). Commits now retry once after a network error, but first look
   on-chain for that seq with the same evidence hash, so a retry never writes a second verdict for
   one check. The rulebook read also retries once.
+
+## Phase 9: settler and track record (2026-12-11)
+
+- Result rule (`settlementResult`): net = token return minus the cost assumption for a BUY check,
+  minus the token return minus the cost for a SELL check ("mirror"). PROCEED is RIGHT when net > 0;
+  CAUTION and BLOCK are RIGHT when net <= 0. Cost assumption `SETTLE_COST_PCT`, default 1 percent,
+  stored with each verdict and inside its hashed record from now on. Verdicts #0-#4 were committed
+  before the column was filled; they settle with the config value at settle time, which is stored.
+- NEUTRAL (on-chain result 3) when the verdict had no entry price, or when no price is available
+  `SETTLE_PRICE_GRACE_HOURS` (default 24) after the horizon. Until then the settler waits.
+- Settlement price is the CoinGecko simple token price read when the settler runs, not the price
+  exactly at the horizon. The settler runs every `SETTLER_INTERVAL_MINUTES` (default 15) in the
+  hosted (`--http`) server, so the delay is at most one interval plus RPC time; `settled_at`
+  records it. `pnpm settle` runs it once. App-attested, not an oracle.
+- If a verdict is already settled on-chain (earlier run not stored, or a dropped connection), the
+  settler stores the latest transaction on that verdict instead of failing.
+- Track record "decided by": `rules` when a BLOCK rule fired, `judge` when the Judge ran, `default`
+  when agents could not run (CAUTION fallback). Hit rate excludes NEUTRAL from n.
+- Hold-SOL comparison: for each settled verdict, the same USD size in SOL from commit to settlement
+  (CoinGecko `/coins/solana/market_chart/range`, nearest point within 1 hour), against following
+  the verdict (the trade's net return if PROCEED, nothing if CAUTION or BLOCK).
+- Sequence gaps: numbers below the on-chain counter with no stored verdict.
+- Rule review: each accepted rule's backtest is re-run on the latest 50 closed positions in
+  `get_rulebook`; a negative net effect flags it for removal (never removed automatically: the
+  trader signs removals).
+- Skipped (optional TODO item): updating pattern stats when a settled verdict maps to a later real
+  trade. Checks are not linked to the wallet's later swaps yet; patterns refresh on the next
+  `analyze_wallet` anyway.
+- Hosting (2026-12-11): Railway project `oasis` in the user's account (lee.xamb@gmail.com), service
+  `oasis-server` built from the root `Dockerfile` (Node 22, `pnpm deploy` of the server), public URL
+  https://oasis-server-production-9e6978f5.up.railway.app (`/mcp` Streamable HTTP, `/health`).
+  The hosted server runs the settler every 15 minutes.
+- Production database is Railway Postgres, not Supabase as CLAUDE.md section 5 says: same Postgres
+  and Drizzle code path, and it sits in the same project as the server. Simpler and still honest;
+  switching is a `DATABASE_URL` change.
+- The devnet agent key reaches Railway as the `AGENT_KEYPAIR_JSON` variable (no key file there).
+  Devnet only; it never enters the image or git (`.dockerignore` and `.gitignore` exclude keys).
+- Node 22 cannot bind named exports of `@anchor-lang/core` (CommonJS) from ESM; the chain client
+  takes them from the default export. Found on the first hosted boot (local dev runs Node 26).
+- The hosted Postgres starts empty. Verdicts #0-#4 were committed from the local server and live
+  in the local database, so the local `pnpm settle` settles those; new checks made through the
+  hosted server are settled by the hosted settler.
+- Phase 9 acceptance (2026-12-11 03:54 UTC): verdicts #0 (BONK, 1 h) and #4 (WIF, 1 h) settled on
+  devnet by `pnpm settle`, both CAUTION -> RIGHT (returns +0.41% and +0.50%, under the 1% cost);
+  on-chain result 1 for both; `get_track_record` shows them (docs/examples/get_track_record.json).
+  Both were fallback CAUTIONs without agents, so this proves the mechanism, not the agents' skill.

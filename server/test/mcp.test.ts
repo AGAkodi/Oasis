@@ -52,12 +52,13 @@ const text = (r: Awaited<ReturnType<Client['callTool']>>) =>
   (r.content as { type: string; text: string }[]).map((c) => c.text).join('\n');
 
 describe('MCP server', () => {
-  it('lists the four tools', async () => {
+  it('lists the five tools', async () => {
     const { tools } = await client.listTools();
     expect(tools.map((t) => t.name).sort()).toEqual([
       'analyze_wallet',
       'check_trade',
       'get_rulebook',
+      'get_track_record',
       'propose_rule_change',
     ]);
   });

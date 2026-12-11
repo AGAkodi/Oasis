@@ -2,6 +2,7 @@ import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
 import { z } from 'zod';
 import { checkTradeTool } from './check.js';
+import { getTrackRecordTool } from './track.js';
 import {
   analyzeWalletTool,
   getRulebookTool,
@@ -152,6 +153,25 @@ export function createOasisServer(deps: OasisDeps): McpServer {
     async (args) => {
       try {
         return ok(await checkTradeTool(deps, args));
+      } catch (e) {
+        return fail(e);
+      }
+    },
+  );
+
+  server.registerTool(
+    'get_track_record',
+    {
+      title: 'Get track record',
+      description:
+        "Oasis's settled check_trade verdicts: hit rate with n, rules-decided against Judge-decided " +
+        'checks, a hold-SOL comparison over the same windows, and any gaps in the on-chain sequence.',
+      inputSchema: { wallet: wallet.optional() },
+      annotations: { readOnlyHint: true, openWorldHint: true },
+    },
+    async (args) => {
+      try {
+        return ok(await getTrackRecordTool(deps, args));
       } catch (e) {
         return fail(e);
       }

@@ -4,7 +4,12 @@
  * their own rulebook from the web page; nothing here moves user funds.
  */
 import { readFileSync } from 'node:fs';
-import { AnchorProvider, BN, Program, Wallet } from '@anchor-lang/core';
+// @anchor-lang/core is CommonJS: Node 22 cannot bind its named exports from ESM, so take them
+// from the default export (types are imported by name, which is erased at runtime).
+import anchor from '@anchor-lang/core';
+import type { Program } from '@anchor-lang/core';
+
+const { AnchorProvider, BN, Program: ProgramCtor, Wallet } = anchor;
 import { Connection, Keypair, PublicKey } from '@solana/web3.js';
 import idlJson from './idl/oasis.json' with { type: 'json' };
 import type { Oasis } from './idl/oasis.js';
@@ -49,9 +54,22 @@ export function hashBytes(hex: string): number[] {
 }
 
 /** USD price to integer nano-dollars (e9) for on-chain storage. Null stays 0 (unknown). */
-export function toE9(price: number | null): BN {
+export function toE9(price: number | null): InstanceType<typeof BN> {
   if (price === null || !Number.isFinite(price) || price < 0) return new BN(0);
   return new BN(BigInt(Math.round(price * 1e9)).toString());
+}
+
+/** The devnet agent key from AGENT_KEYPAIR_PATH or AGENT_KEYPAIR_JSON, or null if neither is set. */
+export function agentKeypair(config: {
+  AGENT_KEYPAIR_PATH?: string | undefined;
+  AGENT_KEYPAIR_JSON?: string | undefined;
+}): Keypair | null {
+  if (config.AGENT_KEYPAIR_PATH) return loadKeypair(config.AGENT_KEYPAIR_PATH);
+  if (config.AGENT_KEYPAIR_JSON) {
+    const bytes = JSON.parse(config.AGENT_KEYPAIR_JSON) as number[];
+    return Keypair.fromSecretKey(Uint8Array.from(bytes));
+  }
+  return null;
 }
 
 export function loadKeypair(path: string): Keypair {
@@ -110,7 +128,7 @@ export class OasisChain {
     const provider = new AnchorProvider(this.connection, new Wallet(agent), {
       commitment: 'confirmed',
     });
-    this.program = new Program<Oasis>(idlJson as Oasis, provider);
+    this.program = new ProgramCtor<Oasis>(idlJson as Oasis, provider);
   }
 
   async readRulebook(user: PublicKey): Promise<RulebookOnChain | null> {

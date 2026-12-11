@@ -29,6 +29,8 @@ export const configSchema = z.object({
   SOLANA_RPC_URL: z.preprocess(emptyToUndefined, z.url().default('https://api.devnet.solana.com')),
   OASIS_PROGRAM_ID: optionalString,
   AGENT_KEYPAIR_PATH: optionalString,
+  /** The devnet agent key as a JSON byte array, for hosts without a key file (Railway). */
+  AGENT_KEYPAIR_JSON: optionalString,
   PUBLIC_BASE_URL: z.preprocess(emptyToUndefined, z.url().optional()),
   TELEGRAM_BOT_TOKEN: optionalString,
   /** Phase 5 rule proposal thresholds. min_n is never allowed below 5. */
@@ -42,6 +44,14 @@ export const configSchema = z.object({
     emptyToUndefined,
     z.coerce.number().int().min(10).default(240),
   ),
+  /** Settlement (phase 9): round-trip cost assumed when judging a verdict right or wrong. */
+  SETTLE_COST_PCT: z.preprocess(emptyToUndefined, z.coerce.number().min(0).max(20).default(1)),
+  SETTLER_INTERVAL_MINUTES: z.preprocess(
+    emptyToUndefined,
+    z.coerce.number().int().min(1).default(15),
+  ),
+  /** A verdict whose price stays unavailable this long after its horizon settles NEUTRAL. */
+  SETTLE_PRICE_GRACE_HOURS: z.preprocess(emptyToUndefined, z.coerce.number().min(0).default(24)),
   NODE_ENV: z.preprocess(emptyToUndefined, z.string().default('development')),
 });
 

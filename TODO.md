@@ -203,14 +203,14 @@ Acceptance: `check_trade` works end to end from an MCP client and each call has 
 
 ## Phase 9: Settler and track record
 
-- [ ] `jobs/settler.ts`: every 15 minutes, find verdicts past their horizon and not settled. Fetch the current price from `getTokenPrices`, compute `return_pct`, set `result`, call `settle_verdict`, store `settled_tx`.
-- [ ] Result rule (config): for BUY checks, PROCEED is right if return after a 1 percent cost assumption is above 0. CAUTION and BLOCK are right if it is 0 or below. Mirror for SELL. Store the cost assumption with each verdict.
-- [ ] After settling, update pattern stats for that wallet if the verdict maps to a later real trade (optional, log if skipped).
-- [ ] Tool `get_track_record`:
+- [x] `jobs/settler.ts`: every 15 minutes, find verdicts past their horizon and not settled. Fetch the current price from `getTokenPrices`, compute `return_pct`, set `result`, call `settle_verdict`, store `settled_tx`.
+- [x] Result rule (config): for BUY checks, PROCEED is right if return after a 1 percent cost assumption is above 0. CAUTION and BLOCK are right if it is 0 or below. Mirror for SELL. Store the cost assumption with each verdict.
+- [x] After settling, update pattern stats for that wallet if the verdict maps to a later real trade (optional, log if skipped). Skipped and logged in DECISIONS.md.
+- [x] Tool `get_track_record`:
   - Input: `{ wallet?: string }`
   - Returns settled verdicts, hit rate with n, Judge-decided checks against rules-decided checks, a hold-SOL comparison over the same windows, and any gaps in `seq`.
-- [ ] Start the settler on the hosted server by the end of 13 Dec. Use 24-hour windows for demo checks so they settle before recording.
-- [ ] Rule review: flag an accepted rule for removal if its backtest over the latest positions turns negative. Surface it in `get_rulebook`.
+- [x] Start the settler on the hosted server by the end of 13 Dec. Use 24-hour windows for demo checks so they settle before recording.
+- [x] Rule review: flag an accepted rule for removal if its backtest over the latest positions turns negative. Surface it in `get_rulebook`.
 
 Acceptance: at least one verdict has been committed and settled on devnet, and `get_track_record` shows it.
 

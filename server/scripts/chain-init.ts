@@ -13,16 +13,23 @@ import {
   PROGRAM_ID,
   SIDE,
   configPda,
-  loadKeypair,
+  agentKeypair,
 } from '../src/chain/client.js';
-import { loadConfig, requireKey } from '../src/config.js';
+import { loadConfig } from '../src/config.js';
+
+function fail(msg: string): never {
+  console.error(msg);
+  process.exit(2);
+}
 
 const config = loadConfig();
 if (!/devnet/.test(config.SOLANA_RPC_URL)) {
   console.error(`Refusing: SOLANA_RPC_URL is not a devnet endpoint (${config.SOLANA_RPC_URL}).`);
   process.exit(2);
 }
-const agent = loadKeypair(requireKey(config, 'AGENT_KEYPAIR_PATH'));
+const agent =
+  agentKeypair(config) ??
+  fail('Set AGENT_KEYPAIR_PATH or AGENT_KEYPAIR_JSON (the devnet agent key).');
 const chain = new OasisChain(config.SOLANA_RPC_URL, agent);
 
 const info = await chain.connection.getAccountInfo(PROGRAM_ID);

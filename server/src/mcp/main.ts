@@ -13,8 +13,9 @@ import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/
 import { isInitializeRequest } from '@modelcontextprotocol/sdk/types.js';
 import { Keypair, PublicKey } from '@solana/web3.js';
 import { createLlm } from '../agents/llm.js';
-import { OasisChain, PROGRAM_ID, loadKeypair } from '../chain/client.js';
-import { commitWith } from '../chain/commit.js';
+import { OasisChain, PROGRAM_ID, agentKeypair } from '../chain/client.js';
+import { commitWith, settleWith } from '../chain/commit.js';
+import { startSettler } from '../jobs/settler.js';
 import { createCoinGeckoClient } from '../coingecko/index.js';
 import { loadConfig } from '../config.js';
 import { openDb } from '../db/index.js';
@@ -37,6 +38,7 @@ try {
 }
 let chain: OasisDeps['chain'];
 let commit: OasisDeps['commit'];
+let settle: ReturnType<typeof settleWith> | undefined;
 if (config.OASIS_PROGRAM_ID) {
   if (config.OASIS_PROGRAM_ID !== PROGRAM_ID.toBase58()) {
     log.warn('OASIS_PROGRAM_ID does not match the bundled IDL; on-chain reads disabled', {
@@ -45,12 +47,17 @@ if (config.OASIS_PROGRAM_ID) {
     });
   } else {
     // Reads need no signer; the agent key is used only when present (commit/settle in phase 8).
-    const signer = config.AGENT_KEYPAIR_PATH
-      ? loadKeypair(config.AGENT_KEYPAIR_PATH)
-      : Keypair.generate();
+    const agent = agentKeypair(config);
+    const signer = agent ?? Keypair.generate();
     const oc = new OasisChain(config.SOLANA_RPC_URL, signer);
-    chain = { readRulebook: (wallet) => oc.readRulebook(new PublicKey(wallet)) };
-    if (config.AGENT_KEYPAIR_PATH) commit = commitWith(oc);
+    chain = {
+      readRulebook: (wallet) => oc.readRulebook(new PublicKey(wallet)),
+      nextSeq: (wallet) => oc.nextSeq(new PublicKey(wallet)),
+    };
+    if (agent) {
+      commit = commitWith(oc);
+      settle = settleWith(oc);
+    }
   }
 }
 const deps: OasisDeps = {
@@ -76,6 +83,23 @@ if (!args.includes('--http')) {
   await createOasisServer(deps).connect(new StdioServerTransport());
   log.info('oasis MCP server on stdio');
 } else {
+  // The hosted server also runs the settler (TODO.md phase 9).
+  if (settle) {
+    startSettler(
+      {
+        db,
+        cg: deps.cg,
+        settle,
+        defaultCostPct: config.SETTLE_COST_PCT,
+        graceHours: config.SETTLE_PRICE_GRACE_HOURS,
+        log,
+      },
+      config.SETTLER_INTERVAL_MINUTES,
+    );
+    log.info('settler started', { every_minutes: config.SETTLER_INTERVAL_MINUTES });
+  } else {
+    log.warn('settler not started: no program id or agent key');
+  }
   const portArg = args[args.indexOf('--port') + 1];
   const port = Number(process.env.PORT ?? (args.includes('--port') ? portArg : 3000));
   const sessions = new Map<string, StreamableHTTPServerTransport>();

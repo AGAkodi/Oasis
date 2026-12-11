@@ -198,6 +198,7 @@ export const verdicts = pgTable(
     committed_tx: text('committed_tx'),
     committed_at: unix('committed_at'),
     settled_tx: text('settled_tx'),
+    settled_at: unix('settled_at'),
     outcome_price_usd: doublePrecision('outcome_price_usd'),
     return_pct: doublePrecision('return_pct'),
     result: text('result'),
