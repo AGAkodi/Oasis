@@ -58,12 +58,21 @@ export interface WalletTradesResult {
   trades: WalletTrade[];
   windows: number;
   pages: number;
+  /** Set when maxPages stopped the fetch: trades are complete only from this time (unix s) on. */
+  complete_from: number | null;
 }
+
+/** Page cap per sync: 20 pages of 300, so at most 6,000 swaps (and 20 calls) per wallet. */
+export const MAX_TRADE_PAGES = 20;
 
 /**
  * All swaps of a wallet in [from, to], across 30-day windows and cursor pages. Anomalous trades
  * are included (`include_anomalous=true`) so callers can exclude and count them. Sorted oldest
  * first, deduped by trade id.
+ *
+ * Windows are fetched newest first and pages come newest first, so when `maxPages` stops the fetch
+ * (bot-like wallets make thousands of swaps a day) the result is the most recent swaps, and
+ * `complete_from` says from when on they are complete.
  */
 export async function getWalletTrades(
   client: CoinGeckoClient,
@@ -71,11 +80,14 @@ export async function getWalletTrades(
   from: number,
   to: number,
   cursor?: string,
+  maxPages = MAX_TRADE_PAGES,
 ): Promise<WalletTradesResult> {
   const byId = new Map<string, WalletTrade>();
   const windows = splitWindows(from, to);
   let pages = 0;
-  for (const [i, w] of windows.entries()) {
+  let completeFrom: number | null = null;
+  const newestFirst = [...windows].reverse();
+  outer: for (const [i, w] of newestFirst.entries()) {
     // A window that ended over an hour ago can no longer gain trades.
     const policy: CachePolicy = w.to < nowS() - 3600 ? 'permanent' : { ttlSeconds: 300 };
     let next: string | undefined = i === 0 ? cursor : undefined;
@@ -95,6 +107,12 @@ export async function getWalletTrades(
       pages++;
       for (const t of page.data) byId.set(t.id, t);
       next = page.meta?.next_cursor ?? undefined;
+      if (next && pages >= maxPages) {
+        // Everything at or after the oldest fetched trade is complete; older trades are not fetched.
+        const ts = page.data.map((t) => Date.parse(t.attributes.block_timestamp) / 1000);
+        completeFrom = ts.length ? Math.ceil(Math.min(...ts)) : w.to;
+        break outer;
+      }
     } while (next);
   }
   const trades = [...byId.values()].sort(
@@ -102,7 +120,12 @@ export async function getWalletTrades(
       Date.parse(a.attributes.block_timestamp) - Date.parse(b.attributes.block_timestamp) ||
       a.id.localeCompare(b.id),
   );
-  return { trades, windows: windows.length, pages };
+  // Drop the partial oldest second so every returned trade is inside the complete span.
+  const kept =
+    completeFrom === null
+      ? trades
+      : trades.filter((t) => Date.parse(t.attributes.block_timestamp) / 1000 >= completeFrom);
+  return { trades: kept, windows: windows.length, pages, complete_from: completeFrom };
 }
 
 export interface WalletPnlResult {

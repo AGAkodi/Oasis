@@ -51,6 +51,14 @@ describe('CoinGeckoClient', () => {
     expect(clock.slept).toEqual([750, 1500]);
   });
 
+  it('retries 408 (CoinGecko request timeout) like a 5xx', async () => {
+    const responses = [jsonResponse({}, 408), jsonResponse({ ok: true })];
+    const fetchImpl = vi.fn(async () => responses.shift()!);
+    const { client } = makeClient(fetchImpl as unknown as typeof fetch);
+    await expect(client.get('/x', {}, schema)).resolves.toEqual({ ok: true });
+    expect(fetchImpl).toHaveBeenCalledTimes(2);
+  });
+
   it('honours Retry-After when longer than the backoff', async () => {
     const responses = [jsonResponse({}, 429, { 'retry-after': '3' }), jsonResponse({ ok: true })];
     const { client, clock } = makeClient((async () =>

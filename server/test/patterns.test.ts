@@ -169,6 +169,11 @@ describe('proposeRules', () => {
     expect(res[0]!.rule.reason).toContain('2 of 10');
   });
 
+  it('skips a low win rate band that made money in total (its backtest would be negative)', () => {
+    const winners = { ...stat('lt_6', 5, 1), total_pnl_usd: 2.38 };
+    expect(proposeRules([winners], { minN: 5, maxWinRate: 0.3 })).toEqual([]);
+  });
+
   it('orders by worst win rate, then larger n', () => {
     const stats = [stat('lt_6', 5, 1), stat('6_24', 8, 0), stat('24_168', 6, 0)];
     const ids = proposeRules(stats, { minN: 5, maxWinRate: 0.3 }).map((r) => r.rule.id);

@@ -82,6 +82,39 @@ describe('getWalletTrades', () => {
   });
 });
 
+describe('getWalletTrades page cap (bot-like wallets)', () => {
+  const page = fixture('day0/wallet_trades_w2_p0.json') as {
+    data: { id: string; attributes: { block_timestamp: string } }[];
+  };
+
+  it('fetches the newest window first, stops at maxPages and reports where swaps are complete', async () => {
+    // Real trades served newest first, 5 per page, always with a next cursor (like a bot wallet).
+    const sorted = [...page.data].sort(
+      (a, b) => Date.parse(b.attributes.block_timestamp) - Date.parse(a.attributes.block_timestamp),
+    );
+    const { client, urls } = clientFor((url) => {
+      const i = Number(url.searchParams.get('cursor') ?? 0);
+      return { data: sorted.slice(i * 5, i * 5 + 5), meta: { next_cursor: String(i + 1) } };
+    });
+    const now = Math.floor(Date.now() / 1000);
+    const res = await getWalletTrades(client, 'W', now - 90 * DAY, now, undefined, 2);
+    expect(res.pages).toBe(2);
+    expect(urls).toHaveLength(2);
+    // newest 30-day window first: its `to` is the end of the range
+    expect(urls[0]!.searchParams.get('to')).toBe(new Date(now * 1000).toISOString().slice(0, 16));
+    const oldestFetched = Math.ceil(Date.parse(sorted[9]!.attributes.block_timestamp) / 1000);
+    expect(res.complete_from).toBe(oldestFetched);
+    for (const t of res.trades)
+      expect(Date.parse(t.attributes.block_timestamp) / 1000).toBeGreaterThanOrEqual(oldestFetched);
+  });
+
+  it('reports complete_from null when every page was fetched', async () => {
+    const { client } = clientFor(() => ({ data: page.data, meta: { next_cursor: null } }));
+    const now = Math.floor(Date.now() / 1000);
+    expect((await getWalletTrades(client, 'W', now - 10 * DAY, now)).complete_from).toBeNull();
+  });
+});
+
 describe('getPoolOhlcv and getHoldersChart', () => {
   it('returns candles oldest first with interval seconds', async () => {
     const body = fixture('day0/pool_ohlcv_hour_before_entry.json');

@@ -17,6 +17,7 @@ import type { AgentModels, LlmProvider } from '../agents/llm.js';
 import { rulebookPda, type RulebookOnChain } from '../chain/client.js';
 import { PublicKey } from '@solana/web3.js';
 import { CoinGeckoError } from '../coingecko/client.js';
+import { MAX_TRADE_PAGES } from '../coingecko/endpoints.js';
 import type { CoinGeckoClient } from '../coingecko/client.js';
 import type { Config } from '../config.js';
 import type { Db } from '../db/index.js';
@@ -259,6 +260,7 @@ export async function analyzeWalletTool(
     return summarise(config, a, {
       lookback,
       swaps: sync.fetched,
+      complete_from: sync.capped ? sync.from : null,
       anomalous_excluded: build.stats.anomalous_excluded,
       open_or_partial:
         build.positions.length - build.positions.filter((p) => p.status === 'CLOSED').length,
@@ -281,6 +283,8 @@ function summarise(
   extra: {
     lookback: number;
     swaps: number;
+    /** Set when the page cap stopped the sync: swaps are complete only from this time on. */
+    complete_from: number | null;
     anomalous_excluded: number;
     open_or_partial: number;
     grading: Record<string, unknown> & { note: string | null };
@@ -303,7 +307,12 @@ function summarise(
   const s = a.scoreboard;
 
   const lines = [
-    `Oasis analysis of ${a.wallet} (last ${extra.lookback} days, ${extra.swaps} swaps).`,
+    extra.complete_from === null
+      ? `Oasis analysis of ${a.wallet} (last ${extra.lookback} days, ${extra.swaps} swaps).`
+      : `Oasis analysis of ${a.wallet} (most recent ${extra.swaps} swaps, since ` +
+        `${new Date(extra.complete_from * 1000).toISOString().slice(0, 16)} UTC). This wallet swaps ` +
+        `more than Oasis fetches in one run (${MAX_TRADE_PAGES * 300} swaps), so older swaps in the ` +
+        `${extra.lookback}-day lookback were not fetched.`,
     `Closed positions analyzed: ${a.closed_positions} (open or partial, not scored: ${extra.open_or_partial}; anomalous swaps excluded: ${extra.anomalous_excluded}).`,
     `Scoreboard over the same ${s.population} closed positions: Actual ${usd(s.actual.pnl_usd)} (n=${s.actual.n}); ` +
       `Follow the Judge ${usd(s.follow_the_judge.pnl_usd)} (n=${s.follow_the_judge.n} GOOD_ENTRY of ${s.follow_the_judge.graded} graded); ` +
@@ -334,6 +343,8 @@ function summarise(
       wallet: a.wallet,
       lookback_days: extra.lookback,
       swaps: extra.swaps,
+      swaps_complete_from:
+        extra.complete_from === null ? null : new Date(extra.complete_from * 1000).toISOString(),
       anomalous_excluded: extra.anomalous_excluded,
       closed_positions: a.closed_positions,
       open_or_partial_positions: extra.open_or_partial,

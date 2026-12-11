@@ -200,3 +200,26 @@ describe('get_rulebook with on-chain reads', () => {
     expect(none.text).toMatch(/No rulebook signed on-chain yet/);
   });
 });
+
+describe('every tool output carries the attribution and disclaimer', () => {
+  const BONK = 'DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263';
+  const calls: [string, Record<string, unknown>][] = [
+    ['analyze_wallet', { wallet: EMPTY_WALLET }],
+    ['get_rulebook', { wallet: DEMO }],
+    ['propose_rule_change', { wallet: DEMO, add: ['no_such_rule'] }],
+    ['check_trade', { wallet: DEMO, token_mint: BONK, side: 'BUY', size_usd: 10 }],
+    ['get_track_record', { wallet: DEMO }],
+    ['get_rulebook', { wallet: 'not-a-wallet' }],
+  ];
+  it.each(calls)('%s %j', async (name, args) => {
+    const r = await client.callTool({ name, arguments: args });
+    expect(text(r)).toContain(ATTRIBUTION);
+    expect(text(r)).toContain(DISCLAIMER);
+    if (!r.isError) {
+      expect(r.structuredContent).toMatchObject({
+        attribution: ATTRIBUTION,
+        disclaimer: DISCLAIMER,
+      });
+    }
+  });
+});

@@ -517,3 +517,24 @@ Differences from CLAUDE.md found at Day 0:
   `CG-abcdefghijklmnopqrstuvwxyz` placeholder in commit a953225's health test (since replaced).
   Nothing was pushed, but rewriting history for a fake value is not worth the risk, so the
   scanner allows that exact string only; any other `CG-` value still fails it.
+- Required tests (CLAUDE.md section 11): all eight exist and pass. The program tests run with
+  `cargo test` on LiteSVM (logged in phase 7), not `anchor test`; the program is unchanged since.
+- Test wallets, all real and public, run through the local server on 2026-12-11:
+  zero swaps `4zrAZWPvVHvTmCZy2as7PPqma6GBpfDX65fb4186F58x` (clean empty result), few swaps
+  `3DUSnK9L2NShScJZRkzRL2aqDzhsmLiwmMFHXZsCYxjG` (7 swaps, 1 closed position, no rules), very
+  active `2XHhYYpjcHaAPnMrbsKpf9jFwyJexcrJU3S6YUkXYnQt` (306 swaps, 42 closed positions), and a
+  bot `C39ohmu1fxbQubgW9JVgDBHrKzgvr7RNrySdntdzfTyW` (about 3,000 swaps an hour). Addresses came
+  from recent trades in BONK's top pool.
+- The bot wallet failed first: unbounded paging, then a CoinGecko 408. Fixes: the trade sync stops
+  after 20 pages (6,000 swaps), newest window first, and reports the span it covers
+  (`swaps_complete_from`, and the text says older swaps were not fetched) instead of claiming 90
+  days. 408 is now retried like a 5xx.
+- Rate limiting: neither full analysis logged a CoinGecko retry or 429.
+- Rule proposals now also need the band to have lost money in total. A band with a low win rate
+  and a positive total (one big winner) produced a rule whose own backtest was negative
+  (seen on the active wallet: won 1 of 5, net -$2.38). The demo wallet's 3 rules are unchanged.
+- Attribution: error replies from MCP tools lacked the attribution and disclaimer; they now carry
+  both, and a test calls every tool. Every web page has them in the shared footer.
+- Wording: no "guaranteed", "predict", "edge" or "advice" in UI or tool text except inside the
+  disclaimers. The grounding validator now also rejects agent claims using those words (retry,
+  then the claim is dropped), so model output follows the same rule.

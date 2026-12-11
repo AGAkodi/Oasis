@@ -152,7 +152,8 @@ export class CoinGeckoClient {
       if (res.ok) return res.json();
 
       const text = (await res.text().catch(() => '')).slice(0, 300);
-      if (res.status === 429 || res.status >= 500) {
+      // 408 is CoinGecko timing out a request: transient, like a 5xx.
+      if (res.status === 429 || res.status === 408 || res.status >= 500) {
         const err = new CoinGeckoError(
           res.status === 429
             ? `CoinGecko rate limit hit on ${path}`

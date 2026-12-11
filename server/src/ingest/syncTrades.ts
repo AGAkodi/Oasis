@@ -16,6 +16,10 @@ export interface SyncStats {
   anomalous: number;
   windows: number;
   pages: number;
+  /** True when the page cap stopped the fetch; `from` is then where the complete span starts. */
+  capped: boolean;
+  /** The lookback asked for, in days (`from` may be later when capped). */
+  lookback_days: number;
 }
 
 export function toTradeRow(wallet: string, t: WalletTrade): typeof trades.$inferInsert {
@@ -69,12 +73,14 @@ export async function syncTrades(
 
   const stats: SyncStats = {
     wallet,
-    from,
+    from: res.complete_from ?? from,
     to,
     fetched: rows.length,
     anomalous: rows.filter((r) => r.is_anomalous).length,
     windows: res.windows,
     pages: res.pages,
+    capped: res.complete_from !== null,
+    lookback_days: days,
   };
   await db
     .insert(wallets)

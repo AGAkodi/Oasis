@@ -67,6 +67,20 @@ describe('grounding validator', () => {
     expect(errs[0]).toMatch(/\$450k/);
   });
 
+  it('rejects claims that use advice, prediction, guarantee or edge wording', () => {
+    for (const t of [
+      'This setup predicts a pump.',
+      'A clear edge here.',
+      'Not financial advice.',
+      'I recommend buying.',
+      'Guaranteed upside.',
+    ])
+      expect(checkText(t, [], ev, 'claim 1')[0]).toMatch(/do not use the word/);
+    expect(checkText('Liquidity is thin and holders are concentrated.', [], ev, 'claim 1')).toEqual(
+      [],
+    );
+  });
+
   it('rejects a true number cited to the wrong evidence', () => {
     expect(checkText('Holders were 343.', ['e1'], ev, 'c')).toHaveLength(1);
     expect(checkText('Holders were 343.', ['e3'], ev, 'c')).toEqual([]);

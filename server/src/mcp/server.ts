@@ -1,6 +1,7 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
 import { z } from 'zod';
+import { ATTRIBUTION, DISCLAIMER } from '@oasis/shared';
 import { checkTradeTool } from './check.js';
 import { getTrackRecordTool } from './track.js';
 import {
@@ -38,7 +39,11 @@ function fail(e: unknown): CallToolResult {
     e instanceof ToolError
       ? e.message
       : `Oasis hit an unexpected error: ${e instanceof Error ? e.message : String(e)}`;
-  return { isError: true, content: [{ type: 'text', text: message }] };
+  // Errors carry the attribution and disclaimer too: every tool output does (CLAUDE.md section 10).
+  return {
+    isError: true,
+    content: [{ type: 'text', text: `${message}\n${ATTRIBUTION}. ${DISCLAIMER}` }],
+  };
 }
 
 export function createOasisServer(deps: OasisDeps): McpServer {

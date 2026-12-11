@@ -246,12 +246,12 @@ Acceptance: live MCP URL and live web URL both work for the demo wallet.
 
 ## Phase 12: Hardening and tests
 
-- [ ] All tests in `CLAUDE.md` section 11 exist and pass.
-- [ ] Run `analyze_wallet` on two more public wallets: one with few swaps, one very active. Fix any crash. Handle a wallet with zero swaps cleanly.
-- [ ] Check rate limiting holds under a full 90-day analysis.
-- [ ] Check every tool output and page carries attribution and the disclaimer.
+- [x] All tests in `CLAUDE.md` section 11 exist and pass.
+- [x] Run `analyze_wallet` on two more public wallets: one with few swaps, one very active. Fix any crash. Handle a wallet with zero swaps cleanly.
+- [x] Check rate limiting holds under a full 90-day analysis.
+- [x] Check every tool output and page carries attribution and the disclaimer.
 - [x] Run the secret scan on the full history.
-- [ ] Review all UI and tool text for words like "guaranteed", "predict", "edge", "advice" and remove them.
+- [x] Review all UI and tool text for words like "guaranteed", "predict", "edge", "advice" and remove them.
 
 Acceptance: green test run, no secrets, no crashes on the three test wallets.
 

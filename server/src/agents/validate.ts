@@ -107,6 +107,13 @@ function evidenceDateStrings(item: EvidenceItem): string[] {
   return out;
 }
 
+/**
+ * Words Oasis never uses about its own output (CLAUDE.md section 2, rule 9). The prompts forbid them;
+ * this enforces it: a claim that uses one fails like an ungrounded number (retry, then dropped).
+ */
+export const BANNED_WORDS =
+  /\b(guarantee[ds]?|predict(?:s|ed|ion|ions|able)?|edge|advice|advise[ds]?|recommend(?:s|ed|ation|ations)?)\b/i;
+
 /** Errors for one piece of text against the evidence ids it may draw on. */
 export function checkText(
   text: string,
@@ -115,6 +122,8 @@ export function checkText(
   label: string,
 ): string[] {
   const errors: string[] = [];
+  const banned = BANNED_WORDS.exec(text);
+  if (banned) errors.push(`${label}: do not use the word "${banned[0]}"`);
   const cited: EvidenceItem[] = [];
   for (const id of ids) {
     const item = evidence.get(id);
