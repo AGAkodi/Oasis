@@ -507,3 +507,6 @@ Differences from CLAUDE.md found at Day 0:
 - "Works from Claude and Cursor": checked with the official MCP SDK client over Streamable HTTP
   against the hosted URL. Adding it to the user's own Claude and Cursor configs is left to the
   user (config change on their machine); the README has the exact snippets.
+- Hosted MCP in clients (2026-12-11): the user confirmed the hosted URL works from Claude via the
+  project `.mcp.json`. `.cursor/mcp.json` holds the same URL; it was not run in Cursor itself.
+  Cursor speaks the same Streamable HTTP transport the MCP SDK client check used.

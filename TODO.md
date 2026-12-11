@@ -239,7 +239,7 @@ Acceptance (PENDING: needs a user-controlled wallet): a wallet can sign a rule c
 - [x] Deploy the server (MCP over Streamable HTTP, API, settler) to Railway with Postgres on Supabase.
 - [x] Deploy the web app. Set all `NEXT_PUBLIC_*` values.
 - [x] Health endpoint `/health` reporting DB, CoinGecko and RPC status (without exposing keys).
-- [ ] Confirm the hosted MCP URL works from Claude and Cursor.
+- [x] Confirm the hosted MCP URL works from Claude and Cursor.
 - [x] Confirm a fresh clone runs locally from the README steps using only `.env.example` filled in by the user.
 
 Acceptance: live MCP URL and live web URL both work for the demo wallet.
