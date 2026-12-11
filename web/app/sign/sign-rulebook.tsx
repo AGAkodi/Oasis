@@ -70,7 +70,7 @@ function ChooseRules({ data, wallet }: { data: RulesResponse; wallet: string }) 
                     </strong>
                   </Link>
                   <div className="n">
-                    {o.starter ? 'Starter rule. ' : 'Proposed from your trades. '}
+                    {o.starter ? '' : 'Proposed from your trades. '}
                     {o.rule.reason}
                   </div>
                 </td>
