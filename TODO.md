@@ -121,22 +121,22 @@ Acceptance: every closed position has a grade. No grade contains an unvalidated 
 
 ## Phase 5: Patterns, rules, backtests, scoreboard
 
-- [ ] `patterns/mine.ts`: for each feature and band, count closed positions, wins (realized PnL above 0), losses, win rate, average and total PnL. Store in `patterns`.
-- [ ] `packages/shared/rules.ts`: rule DSL and evaluator.
+- [x] `patterns/mine.ts`: for each feature and band, count closed positions, wins (realized PnL above 0), losses, win rate, average and total PnL. Store in `patterns`.
+- [x] `packages/shared/rules.ts`: rule DSL and evaluator.
   ```json
   { "id": "pool_age_hours_lt_6", "feature": "pool_age_hours", "op": "<", "value": 6,
     "action": "BLOCK", "reason": "Pool is under 6 hours old" }
   ```
   Ops: `<`, `<=`, `>`, `>=`, `between`. Actions: `BLOCK`, `CAUTION`. A rule on a null feature does not fire and says so.
-- [ ] `patterns/propose.ts`: a band becomes a proposed rule when n is at least 5 and win rate is at most 30 percent (both in config). Never propose below 5.
-- [ ] `patterns/backtest.ts`: for each rule, over the wallet's closed positions: trades skipped, losses avoided (USD), gains missed (USD), net effect (USD), n. Also the combined effect of all accepted rules together.
-- [ ] `patterns/scoreboard.ts`: three numbers over the same closed positions:
+- [x] `patterns/propose.ts`: a band becomes a proposed rule when n is at least 5 and win rate is at most 30 percent (both in config). Never propose below 5.
+- [x] `patterns/backtest.ts`: for each rule, over the wallet's closed positions: trades skipped, losses avoided (USD), gains missed (USD), net effect (USD), n. Also the combined effect of all accepted rules together.
+- [x] `patterns/scoreboard.ts`: three numbers over the same closed positions:
   - Actual: total realized PnL
   - Follow the Judge: PnL of positions graded `GOOD_ENTRY` only (others skipped)
   - Hold SOL: for each position, size in USD times SOL's return over the same hold window, summed
   Include the count of positions in each.
-- [ ] Tests: backtest and scoreboard match hand-computed values on a fixture.
-- [ ] Write a short note in `DECISIONS.md`: grading history with the Judge is only meaningful because agents see pre-entry data. List the limits (small samples, possible model knowledge of famous tokens).
+- [x] Tests: backtest and scoreboard match hand-computed values on a fixture.
+- [x] Write a short note in `DECISIONS.md`: grading history with the Judge is only meaningful because agents see pre-entry data. List the limits (small samples, possible model knowledge of famous tokens).
 
 Acceptance: running `pnpm analyze <wallet>` prints the top patterns with n, proposed rules with backtests, and the scoreboard.
 

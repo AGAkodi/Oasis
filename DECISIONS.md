@@ -286,3 +286,41 @@ Differences from CLAUDE.md found at Day 0:
   positions, same $71.82 realized PnL), and all grades are redone, because a grade whose cited
   evidence ids may point at the wrong rows cannot be trusted (non-negotiable 4). `openDb` now takes
   a lock file per PGlite store and refuses a second process; grading checkpoints after each grade.
+
+## Phase 5: patterns, rules, backtests, scoreboard (2026-12-10)
+
+- Rule DSL lives in `packages/shared/src/rules.ts` so the server, MCP tools and web page evaluate
+  rules identically. `between` is half-open [lo, hi), matching the bands, so a rule built from a
+  band fires on exactly that band. A rule on a missing feature returns `NO_DATA` and never fires.
+- Rule ids from bands: `pool_age_hours_lt_6`, `pool_age_hours_between_6_24`,
+  `pool_age_hours_gte_168`; negative numbers use `m` (`ret_1h_prior_lt_m10`) to keep ids
+  `[a-z0-9_.-]` for on-chain storage.
+- Proposal thresholds are config (`PATTERN_MIN_N` default 5, `PATTERN_MAX_WIN_RATE` default 0.3).
+  The config schema and `proposeRules` both refuse n below 5.
+- Proposed rules default to `BLOCK` (the TODO example). The trader can soften one to `CAUTION`
+  before signing. Simpler than inventing a second threshold for choosing the action.
+- A win is realized PnL above 0; zero or below is a loss (TODO wording). Positions with no
+  realized PnL are excluded from every count, and every output shows n.
+- Backtests treat both BLOCK and CAUTION as skipping the trade: the backtest answers "what if I had
+  listened". Positions where a rule could not be evaluated are counted as `no_data` and kept.
+- Hold SOL uses `sol_return_pct` already stored with each outcome (phase 3), so the scoreboard
+  needs no new API calls. Positions without a SOL price are counted as `missing`.
+- Follow the Judge counts skipped positions as PnL 0 and reports graded and ungraded counts.
+- Pattern, backtest and scoreboard tests use small hand-built position lists, not CoinGecko data:
+  they test pure arithmetic, and every expected value is computed by hand in the test comments.
+  No API fixture was invented.
+- Limits of grading history with the Judge. The Judge's verdict on a past trade is only meaningful
+  because agents see pre-entry data alone (point-in-time features, similar positions that had
+  already closed). Even so:
+  - Samples are small (tens of positions per wallet), so a band's win rate can swing on one trade.
+    Every pattern, rule and score shows n for this reason.
+  - The models may know famous tokens' later history from training data. Prompts never name
+    outcomes, but a model could recognise a well-known token address. Most demo-wallet tokens are
+    obscure fresh launches, which limits this.
+  - Follow the Judge is in-sample: rules and grades come from the same history they are scored on.
+    It describes the past, not a prediction or a proven edge.
+  - Settlement and outcome prices are CoinGecko reads; costs and slippage are not modelled.
+- First `pnpm analyze` on the demo wallet (2026-12-11): 28 closed positions, 3 proposed rules
+  (size under 1% of prior-hour volume, won 2 of 10; holder count 2,000 to 10,000, won 1 of 5;
+  1-hour prior move -10% to 10%, won 2 of 8). Actual $71.82, Hold SOL -$7.21 (n=28 each). Follow
+  the Judge waits for the daily grading batches.
