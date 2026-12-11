@@ -557,3 +557,11 @@ Differences from CLAUDE.md found at Day 0:
   daily token limit. Three example grades saved in `docs/examples/`. The rest continues in daily
   batches. These grades are in the local database; the hosted demo wallet has its own (1 so far).
 - The MCP server description now names all five tools.
+- Phase 10 acceptance met on 2026-12-11: the user's devnet account
+  `2ATNJdEuoGH2PSsBjVJUUNAZmeMBfi3ZQG8cMvJtLq8M` signed the starter rule `BLOCK pool_age_hours_lt_6`
+  from the hosted web page (rulebook `PiKWSJdgfhDsTq8qJha9LvjHZSgXcSh9v3fZRTjNM2F`, v1);
+  `get_rulebook` shows it accepted and verified by hash. A hosted `check_trade` on a token whose
+  top pool was minutes old returned BLOCK with no model call, committed as that wallet's verdict
+  #0 (`docs/examples/check_trade_block.json`). Phantom's scam warning on the user's main wallet was
+  the scanner not knowing a new program and domain; a simulation of the same transaction succeeded.
+  The user signed from a fresh devnet-only account instead.

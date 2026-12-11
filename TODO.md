@@ -232,7 +232,7 @@ Acceptance: at least one verdict has been committed and settled on devnet, and `
 - [x] Server HTTP API for the web app (`/api/rules`, `/api/record`, `/api/rules/accepted`) with CORS limited to the web origin. The CoinGecko key never reaches the browser.
 - [x] Clean, readable design. One accent colour. Works on mobile width.
 
-Acceptance (PENDING: needs a user-controlled wallet): a wallet can sign a rule change on devnet and see it reflected in `get_rulebook` and on the record page.
+Acceptance (met 2026-12-11 with a user-controlled wallet and a starter rule): a wallet can sign a rule change on devnet and see it reflected in `get_rulebook` and on the record page.
 
 ## Phase 11: Deploy
 
