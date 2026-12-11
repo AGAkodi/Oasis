@@ -26,6 +26,7 @@ import { buildPositions } from '../ingest/positions.js';
 import { replacePositions } from '../ingest/store.js';
 import { loadTrades, syncTrades, MAX_LOOKBACK_DAYS } from '../ingest/syncTrades.js';
 import { silentLogger, type Logger } from '../log.js';
+import type { CommitRequest } from './check.js';
 import { analyzeWallet, type WalletAnalysis } from '../patterns/analyze.js';
 
 export interface OasisDeps {
@@ -40,6 +41,8 @@ export interface OasisDeps {
   now?: () => number;
   /** On-chain reads (devnet). Absent when no program is configured. */
   chain?: { readRulebook(wallet: string): Promise<RulebookOnChain | null> };
+  /** Commit a verdict on devnet with the agent key. Absent when commits are not configured. */
+  commit?: (req: CommitRequest) => Promise<{ seq: number; signature: string; pda: string }>;
 }
 
 export interface ToolResult<T = Record<string, unknown>> {

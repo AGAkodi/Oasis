@@ -1,0 +1,283 @@
+{
+  "check_id": "check:25c0c0b0-ac82-4339-8d1b-f005649ab378",
+  "wallet": "CrasLJ9ywroFd2RN32qC4b2rdCu2tX5CSyBEFnuGSabJ",
+  "token_mint": "4k3Dyjzvzp8eMZWUXbBCjEvwSkkk59S5iCNLY3QrkX6R",
+  "side": "BUY",
+  "size_usd": 100,
+  "horizon_hours": 24,
+  "pool": {
+    "address": "6UmmUiYoBjSrhakAobJw8BvkmJtDVxaeBtbt7rxWo1mg",
+    "name": "RAY / USDC"
+  },
+  "entry_price_usd": 1.158533946476344,
+  "decision": "CAUTION",
+  "confidence": 0,
+  "decision_note": "PROCEED, CAUTION and BLOCK are Oasis verdicts from your signed rules and its agents, not financial advice.",
+  "rules": {
+    "status": "no_signed_rulebook",
+    "note": "No rulebook signed on-chain for this wallet; no rules applied.",
+    "rulebook_version": 0,
+    "rules_hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "applied": 0,
+    "fired": []
+  },
+  "agents": {
+    "note": "Agents could not run (Groq daily token limit reached for openai/gpt-oss-20b; try again later or use a higher tier: {\"error\":{\"message\":\"Rate limit reached for model `openai/gpt-oss-20b` in organization `org_[redacted]` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199895, Req); the decision is CAUTION by default."
+  },
+  "features": {
+    "pool_age_hours": {
+      "value": 5378.853888888889,
+      "band": "gte_168",
+      "evidence_id": "e392",
+      "missing_reason": null
+    },
+    "ret_1h_prior": {
+      "value": 0.09610980971641592,
+      "band": "-10_10",
+      "evidence_id": "e395",
+      "missing_reason": null
+    },
+    "ret_24h_prior": {
+      "value": -1.2648461265843403,
+      "band": "-20_20",
+      "evidence_id": "e397",
+      "missing_reason": null
+    },
+    "vol_24h_prior_usd": {
+      "value": 327936.9962095834,
+      "band": null,
+      "evidence_id": "e398",
+      "missing_reason": null
+    },
+    "size_vs_hourly_vol": {
+      "value": 1.0717430566163988,
+      "band": "1_5",
+      "evidence_id": "e400",
+      "missing_reason": null
+    },
+    "holder_count": {
+      "value": 214335,
+      "band": "gte_10000",
+      "evidence_id": "e401",
+      "missing_reason": null
+    },
+    "liquidity_usd": {
+      "value": 5263050.4342,
+      "band": null,
+      "evidence_id": "e402",
+      "missing_reason": null
+    },
+    "gt_score": {
+      "value": 94.8051948051948,
+      "band": null,
+      "evidence_id": "e403",
+      "missing_reason": null
+    },
+    "top10_pct": {
+      "value": 82.886,
+      "band": null,
+      "evidence_id": "e404",
+      "missing_reason": null
+    },
+    "mint_authority": {
+      "value": "no",
+      "band": null,
+      "evidence_id": "e405",
+      "missing_reason": null
+    },
+    "freeze_authority": {
+      "value": "no",
+      "band": null,
+      "evidence_id": "e406",
+      "missing_reason": null
+    }
+  },
+  "evidence": [
+    {
+      "id": "e389",
+      "field": "position_size_usd",
+      "value": 100,
+      "source": "Oasis"
+    },
+    {
+      "id": "e390",
+      "field": "entry_price_usd",
+      "value": 1.158533946476344,
+      "source": "CoinGecko"
+    },
+    {
+      "id": "e391",
+      "field": "pool_created_at",
+      "value": "2026-05-01T00:00:01.000Z",
+      "source": "CoinGecko"
+    },
+    {
+      "id": "e392",
+      "field": "pool_age_hours",
+      "value": 5378.853888888889,
+      "source": "Oasis"
+    },
+    {
+      "id": "e393",
+      "field": "close_usd",
+      "value": 1.1669411542692132,
+      "source": "CoinGecko"
+    },
+    {
+      "id": "e394",
+      "field": "close_usd",
+      "value": 1.1658206862260467,
+      "source": "CoinGecko"
+    },
+    {
+      "id": "e395",
+      "field": "ret_1h_prior",
+      "value": 0.09610980971641592,
+      "source": "Oasis"
+    },
+    {
+      "id": "e396",
+      "field": "close_usd",
+      "value": 1.1818902472824433,
+      "source": "CoinGecko"
+    },
+    {
+      "id": "e397",
+      "field": "ret_24h_prior",
+      "value": -1.2648461265843403,
+      "source": "Oasis"
+    },
+    {
+      "id": "e398",
+      "field": "vol_24h_prior_usd",
+      "value": 327936.9962095834,
+      "source": "Oasis"
+    },
+    {
+      "id": "e399",
+      "field": "volume_usd",
+      "value": 9330.59462178464,
+      "source": "CoinGecko"
+    },
+    {
+      "id": "e400",
+      "field": "size_vs_hourly_vol",
+      "value": 1.0717430566163988,
+      "source": "Oasis"
+    },
+    {
+      "id": "e401",
+      "field": "holder_count",
+      "value": 214335,
+      "source": "CoinGecko"
+    },
+    {
+      "id": "e402",
+      "field": "liquidity_usd",
+      "value": 5263050.4342,
+      "source": "CoinGecko",
+      "point_in_time": false
+    },
+    {
+      "id": "e403",
+      "field": "gt_score",
+      "value": 94.8051948051948,
+      "source": "CoinGecko",
+      "point_in_time": false
+    },
+    {
+      "id": "e404",
+      "field": "top10_pct",
+      "value": 82.886,
+      "source": "CoinGecko",
+      "point_in_time": false
+    },
+    {
+      "id": "e405",
+      "field": "mint_authority",
+      "value": "no",
+      "source": "CoinGecko",
+      "point_in_time": false
+    },
+    {
+      "id": "e406",
+      "field": "freeze_authority",
+      "value": "no",
+      "source": "CoinGecko",
+      "point_in_time": false
+    },
+    {
+      "id": "e407",
+      "field": "similar_count",
+      "value": 2,
+      "source": "Oasis"
+    },
+    {
+      "id": "e408",
+      "field": "similar_losses",
+      "value": 1,
+      "source": "Oasis"
+    },
+    {
+      "id": "e409",
+      "field": "similar_wins",
+      "value": 1,
+      "source": "Oasis"
+    },
+    {
+      "id": "e410",
+      "field": "similar_total_pnl_usd",
+      "value": 0.5838889890779768,
+      "source": "Oasis"
+    },
+    {
+      "id": "e411",
+      "field": "similar_loss_rate_pct",
+      "value": 50,
+      "source": "Oasis"
+    },
+    {
+      "id": "e412",
+      "field": "similar_position_realized_pnl_usd",
+      "value": 0.6581965267570808,
+      "source": "Oasis"
+    },
+    {
+      "id": "e413",
+      "field": "similar_position_realized_pnl_usd",
+      "value": -0.07430753767910403,
+      "source": "Oasis"
+    }
+  ],
+  "similar_positions": {
+    "n": 2,
+    "positions": [
+      {
+        "token": "DJTu7vi8norVzdVAffgvb39VP7wjKeTsgaMBJrzfxvoF",
+        "realized_pnl_usd": 0.6581965267570808,
+        "shared_bands": [
+          "pool_age_hours",
+          "ret_1h_prior",
+          "ret_24h_prior",
+          "size_vs_hourly_vol",
+          "holder_count"
+        ]
+      },
+      {
+        "token": "WXMRyRZhsa19ety5erZhHg4N3xj3EVN92u94422teJp",
+        "realized_pnl_usd": -0.07430753767910403,
+        "shared_bands": ["pool_age_hours", "ret_1h_prior", "ret_24h_prior", "holder_count"]
+      }
+    ]
+  },
+  "evidence_hash": "7b7578e91372832746f574676a96d8646266d4253210e488dfbae34234383235",
+  "prompt_version": "bull.v1+bear.v1+judge.v1+rules.v1",
+  "committed": true,
+  "verdict_seq": 3,
+  "committed_tx": "2Q9Skp3moE9AixCjsuySBbfzrj21JsryZRhMo6vFiGSJw8c8hzYPxjoM2xrz4tu8p9497VS5R66VY9ZZkZnMVLvL",
+  "explorer_url": "https://explorer.solana.com/tx/2Q9Skp3moE9AixCjsuySBbfzrj21JsryZRhMo6vFiGSJw8c8hzYPxjoM2xrz4tu8p9497VS5R66VY9ZZkZnMVLvL?cluster=devnet",
+  "commit_error": null,
+  "missing_data": [],
+  "attribution": "Data by CoinGecko",
+  "disclaimer": "Scores and verdicts are Oasis's own analysis, not CoinGecko data or financial advice."
+}

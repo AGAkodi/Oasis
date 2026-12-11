@@ -88,7 +88,7 @@ export class GroqProvider implements LlmProvider {
             response_format: { type: 'json_object' },
           }),
         });
-        const text = await res.text();
+        const text = redactIds(await res.text());
         if (res.status === 429 && exceedsLimit(text)) {
           // Groq counts prompt + max_completion_tokens; waiting can never make this fit.
           throw new LlmError(
@@ -106,6 +106,18 @@ export class GroqProvider implements LlmProvider {
           this.log.info('llm rate limited, waiting', { model: opts.model, wait_ms: ms });
           await this.sleep(ms);
           continue;
+        }
+        if (res.status === 400 && text.includes('json_validate_failed')) {
+          // Groq rejected the model's own reply as invalid JSON: a bad output, retried with feedback.
+          let failed = '';
+          try {
+            failed =
+              (JSON.parse(text) as { error?: { failed_generation?: string } }).error
+                ?.failed_generation ?? '';
+          } catch {
+            /* body not JSON: keep empty */
+          }
+          throw new OutputError('Model output was not valid JSON (json_validate_failed)', failed);
         }
         if (!res.ok) throw new LlmError(`Groq ${res.status}: ${text.slice(0, 300)}`);
         const body = JSON.parse(text) as {
@@ -168,6 +180,11 @@ export class GroqProvider implements LlmProvider {
     }
     throw lastErr instanceof Error ? lastErr : new LlmError(String(lastErr));
   }
+}
+
+/** Provider error bodies can carry account identifiers; never pass them on. */
+export function redactIds(text: string): string {
+  return text.replace(/\borg_[A-Za-z0-9]+/g, 'org_[redacted]');
 }
 
 class OutputError extends LlmError {

@@ -181,6 +181,10 @@ export const verdicts = pgTable(
     id: serial('id').primaryKey(),
     wallet: text('wallet').notNull(),
     seq: bigint('seq', { mode: 'number' }).notNull(),
+    /** Links the verdict to its evidence rows (evidence.check_id). */
+    check_id: text('check_id'),
+    /** The hashed verdict record: fired rules, agent outputs, prompt version, models. */
+    record: jsonb('record'),
     token: text('token').notNull(),
     side: text('side', { enum: ['BUY', 'SELL'] }).notNull(),
     size_usd: doublePrecision('size_usd').notNull(),

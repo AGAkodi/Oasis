@@ -12,16 +12,16 @@ import type { EvidenceItem } from './validate.js';
 
 export const SIMILAR_ENDPOINT = 'oasis:similar_positions';
 
-type Features = Record<string, StoredFeature>;
+export type Features = Record<string, StoredFeature>;
 
-function bandsOf(features: Features): Partial<Record<FeatureKey, string | null>> {
+export function bandsOf(features: Features): Partial<Record<FeatureKey, string | null>> {
   return Object.fromEntries(FEATURE_KEYS.map((k) => [k, features[k]?.band ?? null]));
 }
 
 const iso = (ts: number | null) => (ts === null ? null : new Date(ts * 1000).toISOString());
 
 /** Evidence rows describing the similar past positions (all closed before the target's entry). */
-function similarEvidenceRows(
+export function similarEvidenceRows(
   positionId: string,
   entryTs: number,
   similar: SimilarPosition[],
@@ -101,6 +101,57 @@ export interface GradeOutcome {
   grounding_errors: string[];
 }
 
+/**
+ * The JSON every agent sees: features with bands and evidence ids, the evidence list (CoinGecko or
+ * Oasis-derived, with as-of times), band definitions and similar past positions. Shared by
+ * autopsy grading and check_trade so both give the agents the same structure.
+ */
+export function debatePayload(inp: {
+  position: Record<string, unknown>;
+  features: Features;
+  evRows: (typeof evidence.$inferSelect)[];
+  similar: SimilarPosition[];
+  simIds: Map<string, string>;
+}) {
+  const { features, evRows, similar, simIds } = inp;
+  return {
+    position: inp.position,
+    features: Object.entries(features).map(([name, f]) => ({
+      name,
+      value: f.value,
+      band: f.band,
+      evidence_id: f.evidence_id,
+      ...(f.value === null ? { missing: f.missing_reason ?? 'missing' } : {}),
+    })),
+    evidence: [
+      ...evRows.map((r) => ({
+        id: `e${r.id}`,
+        field: r.field,
+        value: r.value,
+        as_of: iso(r.as_of),
+        source: r.source === 'coingecko' ? 'CoinGecko' : 'Oasis (derived)',
+        ...(r.point_in_time ? {} : { point_in_time: false }),
+        ...(r.note ? { note: r.note } : {}),
+      })),
+      ...definitionEvidence().map((d) => ({ id: d.id, field: d.field, value: d.value })),
+    ],
+    similar: {
+      count_evidence_id: simIds.get('similar_count'),
+      ...(similar.length
+        ? {
+            losses_evidence_id: simIds.get('similar_losses'),
+            wins_evidence_id: simIds.get('similar_wins'),
+            positions: similar.map((s, i) => ({
+              token: s.token,
+              shared_bands: s.shared_bands,
+              realized_pnl_evidence_id: simIds.get(`similar_${i}_pnl`),
+            })),
+          }
+        : { note: 'No earlier closed positions share at least 3 bands with this entry.' }),
+    },
+  };
+}
+
 /** Grade one closed position (autopsy). Requires its entry snapshot. */
 export async function gradePosition(
   db: Db,
@@ -163,46 +214,17 @@ export async function gradePosition(
   ];
   const evMap = new Map(items.map((i) => [i.id, i]));
 
-  const payload = {
+  const payload = debatePayload({
     position: {
       token: pos.token,
       side: 'BUY',
       note: 'Past entry by this wallet. Only data from before the entry is included.',
     },
-    features: Object.entries(features).map(([name, f]) => ({
-      name,
-      value: f.value,
-      band: f.band,
-      evidence_id: f.evidence_id,
-      ...(f.value === null ? { missing: f.missing_reason ?? 'missing' } : {}),
-    })),
-    evidence: [
-      ...evRows.map((r) => ({
-        id: `e${r.id}`,
-        field: r.field,
-        value: r.value,
-        as_of: iso(r.as_of),
-        source: r.source === 'coingecko' ? 'CoinGecko' : 'Oasis (derived)',
-        ...(r.point_in_time ? {} : { point_in_time: false }),
-        ...(r.note ? { note: r.note } : {}),
-      })),
-      ...definitionEvidence().map((d) => ({ id: d.id, field: d.field, value: d.value })),
-    ],
-    similar: {
-      count_evidence_id: simIds.get('similar_count'),
-      ...(similar.length
-        ? {
-            losses_evidence_id: simIds.get('similar_losses'),
-            wins_evidence_id: simIds.get('similar_wins'),
-            positions: similar.map((s, i) => ({
-              token: s.token,
-              shared_bands: s.shared_bands,
-              realized_pnl_evidence_id: simIds.get(`similar_${i}_pnl`),
-            })),
-          }
-        : { note: 'No earlier closed positions share at least 3 bands with this entry.' }),
-    },
-  };
+    features,
+    evRows,
+    similar,
+    simIds,
+  });
 
   const debate: DebateResult = await runDebate(llm, models, {
     mode: 'autopsy',

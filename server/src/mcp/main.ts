@@ -14,6 +14,7 @@ import { isInitializeRequest } from '@modelcontextprotocol/sdk/types.js';
 import { Keypair, PublicKey } from '@solana/web3.js';
 import { createLlm } from '../agents/llm.js';
 import { OasisChain, PROGRAM_ID, loadKeypair } from '../chain/client.js';
+import { commitWith } from '../chain/commit.js';
 import { createCoinGeckoClient } from '../coingecko/index.js';
 import { loadConfig } from '../config.js';
 import { openDb } from '../db/index.js';
@@ -35,6 +36,7 @@ try {
   });
 }
 let chain: OasisDeps['chain'];
+let commit: OasisDeps['commit'];
 if (config.OASIS_PROGRAM_ID) {
   if (config.OASIS_PROGRAM_ID !== PROGRAM_ID.toBase58()) {
     log.warn('OASIS_PROGRAM_ID does not match the bundled IDL; on-chain reads disabled', {
@@ -48,6 +50,7 @@ if (config.OASIS_PROGRAM_ID) {
       : Keypair.generate();
     const oc = new OasisChain(config.SOLANA_RPC_URL, signer);
     chain = { readRulebook: (wallet) => oc.readRulebook(new PublicKey(wallet)) };
+    if (config.AGENT_KEYPAIR_PATH) commit = commitWith(oc);
   }
 }
 const deps: OasisDeps = {
@@ -58,6 +61,7 @@ const deps: OasisDeps = {
   log,
   checkpoint,
   chain,
+  commit,
 };
 
 const shutdown = async () => {

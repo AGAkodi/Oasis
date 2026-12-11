@@ -1,0 +1,14 @@
+{
+  "data": {
+    "id": "69a5f9a4-d720-4abe-8099-99873b3cf2d7",
+    "type": "simple_token_price",
+    "attributes": {
+      "token_prices": {
+        "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263": "0.00000185560190932706548853986812890090646976634928"
+      },
+      "total_reserve_in_usd": {
+        "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263": "1305857.01403648709788085525925567468185675620864833264064222158768546667951603591566088398640539766736102256677688529329245849396059648534626828"
+      }
+    }
+  }
+}

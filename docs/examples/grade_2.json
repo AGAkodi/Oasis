@@ -1,0 +1,199 @@
+{
+  "note": "Real grade of a closed position of a public wallet (not affiliated with Oasis). Agents saw only pre-entry data.",
+  "wallet": "CrasLJ9ywroFd2RN32qC4b2rdCu2tX5CSyBEFnuGSabJ",
+  "position": {
+    "token": "HgwxgRxkqkG15MwLUzAkptjLHefqCmoNFSdRxpcnpump",
+    "pool": "48HyEfYzYHXiozxsuqwxRgHMZVqjXhxrfPfZbVwTqvkW",
+    "entry": "2026-11-11T21:44:03.000Z",
+    "size_usd": 85.5384940321975
+  },
+  "features": {
+    "gt_score": {
+      "band": null,
+      "value": null,
+      "evidence_id": null,
+      "missing_reason": "current-only data, entry is 699.3 h old (limit 6 h)"
+    },
+    "top10_pct": {
+      "band": null,
+      "value": null,
+      "evidence_id": null,
+      "missing_reason": "current-only data, entry is 699.3 h old (limit 6 h)"
+    },
+    "holder_count": {
+      "band": null,
+      "value": null,
+      "evidence_id": null,
+      "missing_reason": "no holder count recorded for a period ending before entry"
+    },
+    "ret_1h_prior": {
+      "band": null,
+      "value": null,
+      "evidence_id": null,
+      "missing_reason": "no closed hourly candles before entry"
+    },
+    "liquidity_usd": {
+      "band": null,
+      "value": null,
+      "evidence_id": null,
+      "missing_reason": "current-only data, entry is 699.3 h old (limit 6 h)"
+    },
+    "ret_24h_prior": {
+      "band": null,
+      "value": null,
+      "evidence_id": null,
+      "missing_reason": "no closed hourly candles before entry"
+    },
+    "mint_authority": {
+      "band": null,
+      "value": null,
+      "evidence_id": null,
+      "missing_reason": "current-only data, entry is 699.3 h old (limit 6 h)"
+    },
+    "pool_age_hours": {
+      "band": "lt_6",
+      "value": 0.25916666666666666,
+      "evidence_id": "e132"
+    },
+    "freeze_authority": {
+      "band": null,
+      "value": null,
+      "evidence_id": null,
+      "missing_reason": "current-only data, entry is 699.3 h old (limit 6 h)"
+    },
+    "vol_24h_prior_usd": {
+      "band": null,
+      "value": null,
+      "evidence_id": null,
+      "missing_reason": "no closed hourly candles before entry"
+    },
+    "size_vs_hourly_vol": {
+      "band": null,
+      "value": null,
+      "evidence_id": null,
+      "missing_reason": "no closed hourly candles before entry"
+    }
+  },
+  "evidence": [
+    {
+      "id": "e129",
+      "field": "position_size_usd",
+      "value": 85.5384940321975,
+      "as_of": "2026-11-11T21:44:03.000Z",
+      "source": "coingecko",
+      "endpoint": "/onchain/networks/solana/wallets/{address}/trades"
+    },
+    {
+      "id": "e130",
+      "field": "entry_price_usd",
+      "value": 0.00000804940340091859,
+      "as_of": "2026-11-11T21:44:03.000Z",
+      "source": "coingecko",
+      "endpoint": "/onchain/networks/solana/wallets/{address}/trades"
+    },
+    {
+      "id": "e131",
+      "field": "pool_created_at",
+      "value": "2026-11-11T21:28:30.000Z",
+      "as_of": "2026-11-11T21:28:30.000Z",
+      "source": "coingecko",
+      "endpoint": "/onchain/networks/solana/pools/{pool}"
+    },
+    {
+      "id": "e132",
+      "field": "pool_age_hours",
+      "value": 0.25916666666666666,
+      "as_of": "2026-11-11T21:44:03.000Z",
+      "source": "oasis",
+      "endpoint": "/onchain/networks/solana/pools/{pool}"
+    },
+    {
+      "id": "e285",
+      "field": "similar_count",
+      "value": 0,
+      "as_of": "2026-11-11T21:44:03.000Z",
+      "source": "oasis",
+      "endpoint": "oasis:similar_positions"
+    }
+  ],
+  "grade": {
+    "bull": {
+      "claims": [
+        {
+          "text": "The pool was only 0.26 hours old at entry",
+          "evidence_ids": ["e132"]
+        },
+        {
+          "text": "The position size was $85.54",
+          "evidence_ids": ["e129"]
+        },
+        {
+          "text": "The entry price was $0.00000805",
+          "evidence_ids": ["e130"]
+        }
+      ],
+      "stance": "The entry was reasonable because the pool was newly created, the position size was modest relative to the pool’s liquidity, and the entry price was low.",
+      "grounding": {
+        "errors": [],
+        "attempts": 1,
+        "blanked_fields": [],
+        "dropped_claims": [],
+        "partially_grounded": false
+      },
+      "confidence": 0.3,
+      "invalidation": "The lack of historical price, holder count, and volume data means we cannot assess prior market conditions or liquidity depth."
+    },
+    "bear": {
+      "claims": [
+        {
+          "text": "The pool was created only 0.26 hours before entry, meaning it had no trading history to evaluate stability.",
+          "evidence_ids": ["e132"]
+        },
+        {
+          "text": "The position size was only $85.54, a very small amount relative to typical market activity, indicating a lack of liquidity support.",
+          "evidence_ids": ["e129"]
+        }
+      ],
+      "stance": "The entry was unsound because the pool was only a few minutes old, leaving no historical data to assess risk.",
+      "grounding": {
+        "errors": [],
+        "attempts": 1,
+        "blanked_fields": [],
+        "dropped_claims": [],
+        "partially_grounded": false
+      },
+      "confidence": 0.6,
+      "invalidation": "None of the available evidence indicates that the entry was sound."
+    },
+    "judge": {
+      "claims": [
+        {
+          "text": "The pool was only 0.26 hours old at entry",
+          "evidence_ids": ["e132"]
+        },
+        {
+          "text": "No earlier closed positions share key characteristics",
+          "evidence_ids": ["e285"]
+        }
+      ],
+      "reason": "the pool was only 0.26 hours old and no similar prior positions exist",
+      "stance": "The entry was unsound because it was made into an extremely new pool with no comparable historical data",
+      "verdict": "BAD_ENTRY",
+      "grounding": {
+        "errors": [],
+        "attempts": 1,
+        "blanked_fields": [],
+        "dropped_claims": [],
+        "partially_grounded": false
+      },
+      "confidence": 0.3,
+      "invalidation": "If reliable liquidity, holder count, or prior price movement data were available showing depth and stability, the verdict could change",
+      "deciding_evidence_ids": ["e132", "e285"]
+    },
+    "partially_grounded": false,
+    "model": "debate=openai/gpt-oss-20b;judge=openai/gpt-oss-120b",
+    "prompt_version": "bull.v1+bear.v1+judge.v1+rules.v1"
+  },
+  "attribution": "Data by CoinGecko",
+  "disclaimer": "Scores and verdicts are Oasis's own analysis, not CoinGecko data or financial advice."
+}

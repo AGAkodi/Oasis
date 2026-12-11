@@ -1,6 +1,7 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
 import { z } from 'zod';
+import { checkTradeTool } from './check.js';
 import {
   analyzeWalletTool,
   getRulebookTool,
@@ -119,6 +120,38 @@ export function createOasisServer(deps: OasisDeps): McpServer {
     async (args) => {
       try {
         return ok(await proposeRuleChangeTool(deps, args));
+      } catch (e) {
+        return fail(e);
+      }
+    },
+  );
+
+  server.registerTool(
+    'check_trade',
+    {
+      title: 'Check trade',
+      description:
+        'Pre-trade check. Applies your signed rulebook in code first (a BLOCK rule decides without any ' +
+        'model), otherwise runs Bull, Bear and Judge on live CoinGecko data. Each verdict is committed on ' +
+        'Solana devnet before its outcome is known and settled after the horizon. Never executes trades.',
+      inputSchema: {
+        wallet,
+        token_mint: z.string().describe('Solana token mint address'),
+        side: z.enum(['BUY', 'SELL']),
+        size_usd: z.number().positive().describe('Trade size in USD'),
+        horizon_hours: z
+          .number()
+          .int()
+          .min(1)
+          .max(168)
+          .optional()
+          .describe('Settlement horizon in hours. Default 24, 1 to 168'),
+      },
+      annotations: { readOnlyHint: false, openWorldHint: true },
+    },
+    async (args) => {
+      try {
+        return ok(await checkTradeTool(deps, args));
       } catch (e) {
         return fail(e);
       }

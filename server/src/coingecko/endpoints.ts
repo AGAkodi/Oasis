@@ -6,6 +6,7 @@ import {
   marketChartRangeSchema,
   ohlcvSchema,
   poolSchema,
+  tokenPoolsSchema,
   tokenInfoSchema,
   tokenPriceSchema,
   topHoldersSchema,
@@ -214,6 +215,19 @@ export async function getPool(client: CoinGeckoClient, pool: string) {
   const res = await client.get(`/onchain/networks/${NET}/pools/${enc(pool)}`, {}, poolSchema, {
     cache: LIVE_TTL,
   });
+  return res.data;
+}
+
+/** Top pools for a token (CoinGecko order); the first is used as the token's main pool. */
+export async function getTokenPools(client: CoinGeckoClient, token: string) {
+  const res = await client.get(
+    `/onchain/networks/${NET}/tokens/${enc(token)}/pools`,
+    {},
+    tokenPoolsSchema,
+    {
+      cache: LIVE_TTL,
+    },
+  );
   return res.data;
 }
 

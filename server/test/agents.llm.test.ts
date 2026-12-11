@@ -162,3 +162,12 @@ describe('daily limits', () => {
     expect(isDailyLimit('on tokens per minute (TPM): Limit 8000, Used 5163')).toBe(false);
   });
 });
+
+describe('Groq error hygiene', () => {
+  it('redacts organization ids from provider error text', async () => {
+    const { redactIds } = await import('../src/agents/llm.js');
+    expect(redactIds('limit for org_01abcXYZ service tier')).toBe(
+      'limit for org_[redacted] service tier',
+    );
+  });
+});

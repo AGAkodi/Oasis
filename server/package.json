@@ -17,7 +17,8 @@
     "mcp:http": "tsx src/mcp/main.ts --http",
     "start": "node dist/mcp/main.js --http",
     "mcp:smoke": "tsx scripts/mcp-smoke.ts",
-    "chain:init": "tsx scripts/chain-init.ts"
+    "chain:init": "tsx scripts/chain-init.ts",
+    "check:live": "tsx scripts/check-live.ts"
   },
   "dependencies": {
     "@anchor-lang/core": "1.2.1",

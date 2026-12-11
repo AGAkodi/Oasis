@@ -96,29 +96,31 @@ export const ohlcvSchema = z.looseObject({
 });
 
 // /onchain/networks/solana/pools/{pool}
-export const poolSchema = z.looseObject({
-  data: z.looseObject({
-    id: z.string(),
-    type: z.literal('pool'),
-    attributes: z.looseObject({
-      address: z.string(),
-      name: z.string(),
-      pool_created_at: isoTimestamp.nullable(),
-      base_token_price_usd: decimalString.nullable(),
-      quote_token_price_usd: decimalString.nullable(),
-      reserve_in_usd: decimalString.nullable(),
-      fdv_usd: decimalString.nullable(),
-      market_cap_usd: decimalString.nullable(),
-      volume_usd: z.looseObject({ h1: decimalString.nullable(), h24: decimalString.nullable() }),
-    }),
-    relationships: z.looseObject({
-      base_token: z.looseObject({ data: z.looseObject({ id: z.string() }) }),
-      quote_token: z.looseObject({ data: z.looseObject({ id: z.string() }) }),
-      dex: z.looseObject({ data: z.looseObject({ id: z.string() }) }).optional(),
-    }),
+export const poolDataSchema = z.looseObject({
+  id: z.string(),
+  type: z.literal('pool'),
+  attributes: z.looseObject({
+    address: z.string(),
+    name: z.string(),
+    pool_created_at: isoTimestamp.nullable(),
+    base_token_price_usd: decimalString.nullable(),
+    quote_token_price_usd: decimalString.nullable(),
+    reserve_in_usd: decimalString.nullable(),
+    fdv_usd: decimalString.nullable(),
+    market_cap_usd: decimalString.nullable(),
+    volume_usd: z.looseObject({ h1: decimalString.nullable(), h24: decimalString.nullable() }),
+  }),
+  relationships: z.looseObject({
+    base_token: z.looseObject({ data: z.looseObject({ id: z.string() }) }),
+    quote_token: z.looseObject({ data: z.looseObject({ id: z.string() }) }),
+    dex: z.looseObject({ data: z.looseObject({ id: z.string() }) }).optional(),
   }),
 });
+export const poolSchema = z.looseObject({ data: poolDataSchema });
 export type Pool = z.infer<typeof poolSchema>;
+
+// /onchain/networks/solana/tokens/{address}/pools (top pools for a token)
+export const tokenPoolsSchema = z.looseObject({ data: z.array(poolDataSchema) });
 
 // /onchain/networks/solana/tokens/{address}/info
 export const tokenInfoSchema = z.looseObject({

@@ -1,0 +1,32 @@
+{
+  "token_mint": "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263",
+  "pool": "5zpyutJu9ee6jFymDGoK7F6S5Kczqtc9FomP3ueKuyA9",
+  "checked_at": 1796957065,
+  "entries": [
+    {
+      "name": "token_pools",
+      "url": "https://pro-api.coingecko.com/api/v3/onchain/networks/solana/tokens/DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263/pools",
+      "fetched_at": "2026-12-11T02:44:27.416Z"
+    },
+    {
+      "name": "pool_ohlcv_hour",
+      "url": "https://pro-api.coingecko.com/api/v3/onchain/networks/solana/pools/5zpyutJu9ee6jFymDGoK7F6S5Kczqtc9FomP3ueKuyA9/ohlcv/hour?aggregate=1&before_timestamp=1796957065&limit=48&currency=usd&token=DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263",
+      "fetched_at": "2026-12-11T02:44:27.934Z"
+    },
+    {
+      "name": "holders_chart_30",
+      "url": "https://pro-api.coingecko.com/api/v3/onchain/networks/solana/tokens/DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263/holders_chart?days=30",
+      "fetched_at": "2026-12-11T02:44:28.517Z"
+    },
+    {
+      "name": "token_info",
+      "url": "https://pro-api.coingecko.com/api/v3/onchain/networks/solana/tokens/DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263/info",
+      "fetched_at": "2026-12-11T02:44:29.156Z"
+    },
+    {
+      "name": "token_price",
+      "url": "https://pro-api.coingecko.com/api/v3/onchain/simple/networks/solana/token_price/DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263?include_total_reserve_in_usd=true",
+      "fetched_at": "2026-12-11T02:44:29.619Z"
+    }
+  ]
+}

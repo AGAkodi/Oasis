@@ -15,6 +15,13 @@
       "when": 1796886599776,
       "tag": "0001_swift_northstar",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796956893211,
+      "tag": "0002_spooky_polaris",
+      "breakpoints": true
     }
   ]
 }

@@ -185,7 +185,7 @@ Acceptance: program deployed on devnet, all program tests pass, the server can r
 
 ## Phase 8: check_trade
 
-- [ ] Tool `check_trade`:
+- [x] Tool `check_trade`:
   - Input: `{ wallet: string, token_mint: string, side: "BUY" | "SELL", size_usd: number, horizon_hours?: number (default 24, allowed 1 to 168) }`
   - Steps:
     1. Read the user's accepted rules from chain (verify against DB by hash).
@@ -195,9 +195,9 @@ Acceptance: program deployed on devnet, all program tests pass, the server can r
     5. Build the verdict record, hash the evidence and record, call `commit_verdict` on devnet.
     6. Store the verdict with `committed_tx`.
     7. Return: decision, confidence, fired rules, agent summaries with cited evidence, similar past positions, `verdict_seq`, explorer link for `committed_tx`, `attribution`, `disclaimer`.
-- [ ] If the chain commit fails, return the verdict with `committed: false` and the error. Never claim it was committed.
-- [ ] Test: a trade that breaks an accepted BLOCK rule returns BLOCK and the LLM mock is never called.
-- [ ] Manually run 5 real checks on live tokens from the MCP client so verdicts start settling.
+- [x] If the chain commit fails, return the verdict with `committed: false` and the error. Never claim it was committed.
+- [x] Test: a trade that breaks an accepted BLOCK rule returns BLOCK and the LLM mock is never called.
+- [x] Manually run 5 real checks on live tokens from the MCP client so verdicts start settling.
 
 Acceptance: `check_trade` works end to end from an MCP client and each call has a devnet transaction.
 

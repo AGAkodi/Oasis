@@ -382,3 +382,41 @@ Differences from CLAUDE.md found at Day 0:
 - `rules_hash` = `rulebookHash()` in `@oasis/shared`: SHA-256 of canonical JSON of the accepted rules
   sorted by id, each with its full definition. `get_rulebook` reads the on-chain rulebook, returns
   its PDA and version, and reports `hash_match`; a mismatch is stated in the text.
+
+## Phase 8: check_trade (2026-12-11)
+
+- Rules are trusted only when the DB's accepted rules hash to the rulebook signed on-chain
+  (`rules.status`: verified / no_signed_rulebook / mismatch / chain_unavailable). Anything but
+  `verified` applies no rules and says so. The chain stores only the hash; rule bodies come from
+  the DB and are checked against it.
+- Live features reuse `computeEntryFeatures` with the entry time set to the check time, so the
+  same point-in-time guard applies. The token's pool is the first result of CoinGecko's "top pools
+  by token" endpoint (`/onchain/networks/solana/tokens/{mint}/pools`), which TODO.md did not list.
+  Current-only fields (liquidity, GT Score, top-10 share, authorities) are used, as CLAUDE.md
+  section 7 allows for check_trade. Live reads are stamped with the check time.
+- The trade size is the trader's input (source Oasis, not CoinGecko); the entry price is the live
+  CoinGecko token price.
+- Decision = the stricter of the rules result and the Judge's verdict. A fired BLOCK rule decides
+  alone with confidence 1 and no model call. If the agents cannot run (no LLM configured, Groq
+  daily limit), the decision is CAUTION with confidence 0 and the reason is stated; Oasis never
+  says PROCEED without agents.
+- The verdict record (inputs, pool, price, rule results, agent outputs, prompt version, models) and
+  every evidence row are hashed together (canonical JSON, SHA-256). That hash goes on-chain.
+- Only committed verdicts are stored in `verdicts` (seq exists only on-chain). A failed commit
+  returns `committed: false` with the error; its evidence stays in the DB under the check id.
+  Commits are serialized in-process; a `WrongSeq` gets one retry with a fresh seq.
+- Test fixtures for check_trade are real CoinGecko responses for BONK captured at one moment by
+  `scripts/capture-check.ts` (`server/fixtures/check/`).
+- Live run (2026-12-11, `pnpm check:live`, MCP over stdio): 5 checks for the demo wallet, $100 BUY
+  of BONK, WIF, JUP, POPCAT and RAY, horizons 1/1/4/24/24 h. All committed on devnet as verdicts
+  #0 to #4 for that wallet, and each on-chain evidence hash matches the stored verdict. All five are
+  CAUTION with confidence 0: the wallet has no signed rulebook, and Groq's free-tier daily limit was
+  used up (one call also hit a Groq `json_validate_failed`). The outputs say this. Agent-backed
+  checks resume when the daily budget resets.
+- Fixes from that run: Groq error bodies carry the account's organization id, so provider error
+  text is redacted (`redactIds`) and the four saved examples were redacted the same way (only the
+  id changed). Groq's `json_validate_failed` 400 is now a bad output, retried with feedback. One
+  WIF commit failed on a dropped RPC connection and was reported as not committed (example kept as
+  `check_trade_69f791a2.json`). Commits now retry once after a network error, but first look
+  on-chain for that seq with the same evidence hash, so a retry never writes a second verdict for
+  one check. The rulebook read also retries once.

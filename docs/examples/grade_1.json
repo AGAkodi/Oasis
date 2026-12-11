@@ -1,0 +1,215 @@
+{
+  "note": "Real grade of a closed position of a public wallet (not affiliated with Oasis). Agents saw only pre-entry data.",
+  "wallet": "CrasLJ9ywroFd2RN32qC4b2rdCu2tX5CSyBEFnuGSabJ",
+  "position": {
+    "token": "9A5N9j7YcRjd7BizkxQid9g4BbXyaUz4SZGTcq3Dpump",
+    "pool": "7QgtcSS8wNzn3fAhKxnY3sdJopDAmtboAa4isvhQ8Ngz",
+    "entry": "2026-11-10T23:59:01.000Z",
+    "size_usd": 82.27692015323028
+  },
+  "features": {
+    "gt_score": {
+      "band": null,
+      "value": null,
+      "evidence_id": null,
+      "missing_reason": "current-only data, entry is 721.0 h old (limit 6 h)"
+    },
+    "top10_pct": {
+      "band": null,
+      "value": null,
+      "evidence_id": null,
+      "missing_reason": "current-only data, entry is 721.0 h old (limit 6 h)"
+    },
+    "holder_count": {
+      "band": null,
+      "value": null,
+      "evidence_id": null,
+      "missing_reason": "no holder count recorded for a period ending before entry"
+    },
+    "ret_1h_prior": {
+      "band": null,
+      "value": null,
+      "evidence_id": null,
+      "missing_reason": "no closed hourly candles before entry"
+    },
+    "liquidity_usd": {
+      "band": null,
+      "value": null,
+      "evidence_id": null,
+      "missing_reason": "current-only data, entry is 721.0 h old (limit 6 h)"
+    },
+    "ret_24h_prior": {
+      "band": null,
+      "value": null,
+      "evidence_id": null,
+      "missing_reason": "no closed hourly candles before entry"
+    },
+    "mint_authority": {
+      "band": null,
+      "value": null,
+      "evidence_id": null,
+      "missing_reason": "current-only data, entry is 721.0 h old (limit 6 h)"
+    },
+    "pool_age_hours": {
+      "band": "lt_6",
+      "value": 0,
+      "evidence_id": "e128"
+    },
+    "freeze_authority": {
+      "band": null,
+      "value": null,
+      "evidence_id": null,
+      "missing_reason": "current-only data, entry is 721.0 h old (limit 6 h)"
+    },
+    "vol_24h_prior_usd": {
+      "band": null,
+      "value": null,
+      "evidence_id": null,
+      "missing_reason": "no closed hourly candles before entry"
+    },
+    "size_vs_hourly_vol": {
+      "band": null,
+      "value": null,
+      "evidence_id": null,
+      "missing_reason": "no closed hourly candles before entry"
+    }
+  },
+  "evidence": [
+    {
+      "id": "e125",
+      "field": "position_size_usd",
+      "value": 82.27692015323028,
+      "as_of": "2026-11-10T23:59:01.000Z",
+      "source": "coingecko",
+      "endpoint": "/onchain/networks/solana/wallets/{address}/trades"
+    },
+    {
+      "id": "e126",
+      "field": "entry_price_usd",
+      "value": 0.0000034319916455048257,
+      "as_of": "2026-11-10T23:59:01.000Z",
+      "source": "coingecko",
+      "endpoint": "/onchain/networks/solana/wallets/{address}/trades"
+    },
+    {
+      "id": "e127",
+      "field": "pool_created_at",
+      "value": "2026-11-10T23:59:01.000Z",
+      "as_of": "2026-11-10T23:59:01.000Z",
+      "source": "coingecko",
+      "endpoint": "/onchain/networks/solana/pools/{pool}"
+    },
+    {
+      "id": "e128",
+      "field": "pool_age_hours",
+      "value": 0,
+      "as_of": "2026-11-10T23:59:01.000Z",
+      "source": "oasis",
+      "endpoint": "/onchain/networks/solana/pools/{pool}"
+    },
+    {
+      "id": "e284",
+      "field": "similar_count",
+      "value": 0,
+      "as_of": "2026-11-10T23:59:01.000Z",
+      "source": "oasis",
+      "endpoint": "oasis:similar_positions"
+    }
+  ],
+  "grade": {
+    "bull": {
+      "claims": [
+        {
+          "text": "The pool was created at the time of entry, giving it an age of 0 hours.",
+          "evidence_ids": ["e128"]
+        },
+        {
+          "text": "The entry price was $0.0000034, an exceptionally low value for a Solana token.",
+          "evidence_ids": ["e126"]
+        },
+        {
+          "text": "The position size was $82.28, a modest amount relative to typical trade sizes.",
+          "evidence_ids": ["e125"]
+        },
+        {
+          "text": "No earlier closed positions shared at least three bands with this entry, indicating a unique opportunity.",
+          "evidence_ids": ["e284"]
+        }
+      ],
+      "stance": "The entry was reasonable because the pool was newly created, the entry price was extremely low, the position size was modest, and there were no prior similar positions.",
+      "grounding": {
+        "errors": [],
+        "attempts": 1,
+        "blanked_fields": [],
+        "dropped_claims": [],
+        "partially_grounded": false
+      },
+      "confidence": 0.6,
+      "invalidation": "Missing data on liquidity, holder count, and recent price movements could undermine the soundness of the entry."
+    },
+    "bear": {
+      "claims": [
+        {
+          "text": "The pool was created at the same time as the entry, so the pool age was 0 hours.",
+          "evidence_ids": ["e128"]
+        },
+        {
+          "text": "The position size was only $82.28.",
+          "evidence_ids": ["e125"]
+        },
+        {
+          "text": "The entry price was $0.00000343 per token.",
+          "evidence_ids": ["e126"]
+        }
+      ],
+      "stance": "The entry was unsound because it was made into a brand‑new pool with a very small position size.",
+      "grounding": {
+        "errors": [],
+        "attempts": 1,
+        "blanked_fields": [],
+        "dropped_claims": [],
+        "partially_grounded": false
+      },
+      "confidence": 0.6,
+      "invalidation": "None of the available evidence indicates that the entry was sound."
+    },
+    "judge": {
+      "claims": [
+        {
+          "text": "The pool was brand‑new at entry (0 hours).",
+          "evidence_ids": ["e128"]
+        },
+        {
+          "text": "The position size was only $82.28.",
+          "evidence_ids": ["e125"]
+        },
+        {
+          "text": "The entry price was $0.0000034 per token.",
+          "evidence_ids": ["e126"]
+        },
+        {
+          "text": "No prior closed positions shared key characteristics (similar count 0).",
+          "evidence_ids": ["e284"]
+        }
+      ],
+      "reason": "pool age 0 hours, position size $82.28, entry price $0.0000034, similar count 0",
+      "stance": "The entry lacks supporting evidence of liquidity, holder activity, or price momentum, making it unsound.",
+      "verdict": "BAD_ENTRY",
+      "grounding": {
+        "errors": [],
+        "attempts": 1,
+        "blanked_fields": [],
+        "dropped_claims": [],
+        "partially_grounded": false
+      },
+      "confidence": 0.3,
+      "invalidation": "If reliable data on liquidity, holder count, or recent price moves showed strong support, the verdict could change.",
+      "deciding_evidence_ids": ["e128", "e125", "e126", "e284"]
+    },
+    "partially_grounded": false,
+    "model": "debate=openai/gpt-oss-20b;judge=openai/gpt-oss-120b",
+    "prompt_version": "bull.v1+bear.v1+judge.v1+rules.v1"
+  },
+  "attribution": "Data by CoinGecko",
+  "disclaimer": "Scores and verdicts are Oasis's own analysis, not CoinGecko data or financial advice."
+}
