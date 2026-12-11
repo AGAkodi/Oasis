@@ -132,6 +132,11 @@ export function SignRulebook() {
   ];
   const connected = publicKey?.toBase58() ?? null;
   const mismatch = connected !== null && connected !== wallet;
+  // Starter rules belong to no wallet's history, so any wallet can sign them for itself.
+  const onlyStarters =
+    change.remove.length === 0 &&
+    change.add.length > 0 &&
+    change.add.every((id) => starterIds.has(id));
   const busy = step.kind === 'signing' || step.kind === 'confirming' || step.kind === 'recording';
 
   async function sign() {
@@ -236,6 +241,18 @@ export function SignRulebook() {
             <p className="error">
               The connected wallet {short(connected)} is not {short(wallet)}. Connect the wallet
               this rulebook belongs to.
+              {onlyStarters && connected && (
+                <>
+                  {' '}
+                  Or{' '}
+                  <Link
+                    href={`/sign?wallet=${connected}&add=${encodeURIComponent(change.add.join(','))}`}
+                  >
+                    sign these starter rules for {short(connected)} instead
+                  </Link>
+                  .
+                </>
+              )}
             </p>
           )}
           <p className="n">
