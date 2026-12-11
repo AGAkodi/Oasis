@@ -7,6 +7,10 @@
     "coingecko-docs": {
       "type": "http",
       "url": "https://docs.coingecko.com/mcp"
+    },
+    "oasis": {
+      "type": "http",
+      "url": "https://oasis-server-production-9e6978f5.up.railway.app/mcp"
     }
   }
 }
