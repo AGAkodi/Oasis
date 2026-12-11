@@ -86,8 +86,8 @@ export function ConnectMcp({ url }: { url: string }) {
         <CopyButton text={current.code} />
       </div>
       <p className="lp-where">
-        Then ask: <em>“Analyze wallet &lt;address&gt; with Oasis”</em> or{' '}
-        <em>“Check a $50 buy of &lt;token&gt; with Oasis”</em>.
+        Then ask <span className="lp-ask">Analyze wallet &lt;address&gt; with Oasis</span> or{' '}
+        <span className="lp-ask">Check a $50 buy of &lt;token&gt; with Oasis</span>
       </p>
     </div>
   );
