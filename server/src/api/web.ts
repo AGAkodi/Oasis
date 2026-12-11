@@ -10,6 +10,7 @@ import {
   isSolanaAddress,
   rulebookHash,
   ruleSchema,
+  STARTER_RULES,
   type Rule,
 } from '@oasis/shared';
 import { PublicKey } from '@solana/web3.js';
@@ -19,7 +20,7 @@ import { patterns, rules } from '../db/schema.js';
 import { getTrackRecordTool } from '../mcp/track.js';
 import type { OasisDeps } from '../mcp/tools.js';
 import { loadAnalyzed } from '../patterns/analyze.js';
-import { reviewRules } from '../patterns/backtest.js';
+import { backtestRule, reviewRules } from '../patterns/backtest.js';
 import { scoreboard } from '../patterns/scoreboard.js';
 
 export class ApiError extends Error {
@@ -45,6 +46,17 @@ async function loadRules(deps: OasisDeps, wallet: string) {
   const rows = await deps.db.select().from(rules).where(eq(rules.wallet, wallet));
   return rows.map((r) => ({ row: r, rule: ruleSchema.parse(r.rule) }));
 }
+
+/** Starter rules the wallet has no row for yet: addable like proposed rules (status STARTER). */
+export function startersFor(stored: { rule: Rule }[]): Rule[] {
+  const have = new Set(stored.map((x) => x.rule.id));
+  return STARTER_RULES.filter((r) => !have.has(r.id));
+}
+
+const candidates = (all: { rule: Rule; row: { status: string } }[]) => [
+  ...all.map((x) => ({ rule: x.rule, status: x.row.status })),
+  ...startersFor(all).map((rule) => ({ rule, status: 'STARTER' })),
+];
 
 /** The rule set after a change, or the problems that make the change invalid. */
 export function nextRuleSet(
@@ -94,23 +106,17 @@ export async function apiRules(deps: OasisDeps, q: URLSearchParams) {
   const accepted = all.filter((x) => x.row.status === 'ACCEPTED');
   const { onchain, error } = await onchainRulebook(deps, wallet);
   const currentHash = rulebookHash(accepted.map((x) => x.rule));
-  const next =
-    add.length || remove.length
-      ? nextRuleSet(
-          all.map((x) => ({ rule: x.rule, status: x.row.status })),
-          add,
-          remove,
-        )
-      : null;
-  const latest = accepted.length
-    ? await loadAnalyzed(deps.db, wallet, { maxPositions: REVIEW_POSITIONS })
-    : [];
+  const next = add.length || remove.length ? nextRuleSet(candidates(all), add, remove) : null;
+  const latest = await loadAnalyzed(deps.db, wallet, { maxPositions: REVIEW_POSITIONS });
+  const starters = startersFor(all);
   return {
     wallet,
     program_id: PROGRAM_ID.toBase58(),
     rulebook_pda: rulebookPda(new PublicKey(wallet)).toBase58(),
     accepted: accepted.map(view),
     proposed: all.filter((x) => x.row.status === 'PROPOSED').map(view),
+    // Backtested on the same latest positions as the review (n is often 0 for a new wallet).
+    starters: starters.map((rule) => ({ rule, backtest: backtestRule(rule, latest) })),
     rules_hash: currentHash,
     onchain,
     onchain_error: error,
@@ -148,11 +154,7 @@ export async function apiAccept(deps: OasisDeps, body: unknown) {
   const remove = list(b.remove);
   if (!add.length && !remove.length) throw new ApiError('Nothing to change.', 400);
   const all = await loadRules(deps, wallet);
-  const next = nextRuleSet(
-    all.map((x) => ({ rule: x.rule, status: x.row.status })),
-    add,
-    remove,
-  );
+  const next = nextRuleSet(candidates(all), add, remove);
   if (next.problems.length) throw new ApiError(next.problems.join('; '), 400);
   if (!deps.chain) throw new ApiError('On-chain reads are not configured on this server.', 503);
   const onchain = await deps.chain.readRulebook(wallet);
@@ -164,7 +166,23 @@ export async function apiAccept(deps: OasisDeps, body: unknown) {
       409,
     );
   }
+  const starters = startersFor(all).filter((r) => add.includes(r.id));
+  const latest = starters.length
+    ? await loadAnalyzed(deps.db, wallet, { maxPositions: REVIEW_POSITIONS })
+    : [];
   await deps.db.transaction(async (tx) => {
+    // Adopted starter rules get a normal ACCEPTED row, so check_trade applies them like any rule.
+    for (const rule of starters) {
+      await tx.insert(rules).values({
+        id: `${wallet}:${rule.id}`,
+        wallet,
+        rule,
+        status: 'ACCEPTED',
+        backtest: backtestRule(rule, latest),
+        onchain_version: onchain.version,
+        created_at: Math.floor(Date.now() / 1000),
+      });
+    }
     for (const x of all) {
       const id = x.rule.id;
       if (add.includes(id)) {

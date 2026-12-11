@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { rulebookHash, type Rule } from '@oasis/shared';
+import { rulebookHash, STARTER_RULES, type Rule } from '@oasis/shared';
 import { ApiError, apiAccept, apiRules, nextRuleSet } from '../src/api/web.js';
 import type { RulebookOnChain } from '../src/chain/client.js';
 import { parseConfig } from '../src/config.js';
@@ -97,6 +97,31 @@ describe('web API', () => {
     await apiAccept(deps(), { wallet: W, remove: ['a_rule'] });
     const after = await handle.db.select().from(rules);
     expect(after.find((x) => x.id.endsWith('a_rule'))?.status).toBe('REMOVED');
+  });
+
+  it('lets a wallet with no history adopt a starter rule, recorded only after the chain holds it', async () => {
+    const NEW = '5U5J85JX35Co1EjapyvSqUD9d4RfPfqYM2hZgWcgsAWK';
+    const starter = STARTER_RULES[0]!;
+    const before = await apiRules(deps(), new URLSearchParams({ wallet: NEW, add: starter.id }));
+    expect(before.starters.map((x) => x.rule.id)).toEqual(STARTER_RULES.map((x) => x.id));
+    expect(before.starters[0]!.backtest).toMatchObject({ n: 0 });
+    expect(before.change).toMatchObject({ problems: [], rule_count: 1 });
+    expect(before.change?.rules_hash).toBe(rulebookHash([starter]));
+
+    // Not signed yet: refused.
+    onchain = null;
+    await expect(apiAccept(deps(), { wallet: NEW, add: [starter.id] })).rejects.toMatchObject({
+      status: 409,
+    });
+    // Signed: stored as a normal ACCEPTED rule, and no longer offered as a starter.
+    onchain = { ...chainWith([starter], 1), authority: NEW };
+    await apiAccept(deps(), { wallet: NEW, add: [starter.id] });
+    const row = (await handle.db.select().from(rules)).find((x) => x.wallet === NEW);
+    expect(row).toMatchObject({ status: 'ACCEPTED', onchain_version: 1, rule: starter });
+    const after = await apiRules(deps(), new URLSearchParams({ wallet: NEW }));
+    expect(after.accepted.map((x) => x.rule.id)).toEqual([starter.id]);
+    expect(after.starters.map((x) => x.rule.id)).not.toContain(starter.id);
+    expect(after.hash_match).toBe(true);
   });
 
   it('rejects bad input', async () => {

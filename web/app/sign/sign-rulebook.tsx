@@ -35,6 +35,60 @@ function BacktestCells({ b }: { b: Backtest | null }) {
   );
 }
 
+/** No change in the link: list the rules this wallet can add, each as a one-rule signing link. */
+function ChooseRules({ data, wallet }: { data: RulesResponse; wallet: string }) {
+  const link = (id: string) => `/sign?wallet=${wallet}&add=${encodeURIComponent(id)}`;
+  const options = [
+    ...data.proposed.map((r) => ({ ...r, starter: false })),
+    ...data.starters.map((r) => ({ ...r, starter: true })),
+  ];
+  return (
+    <>
+      <h1>Choose a rule to sign</h1>
+      <p className="sub">
+        Wallet <code>{wallet}</code>. {data.accepted.length} rule
+        {data.accepted.length === 1 ? '' : 's'} signed so far.
+      </p>
+      <div className="card scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Rule</th>
+              <th>n</th>
+              <th>Losses avoided</th>
+              <th>Gains missed</th>
+              <th>Net effect</th>
+            </tr>
+          </thead>
+          <tbody>
+            {options.map((o) => (
+              <tr key={o.rule.id}>
+                <td>
+                  <Link href={link(o.rule.id)}>
+                    <strong>
+                      {o.rule.action} {ruleText(o.rule)}
+                    </strong>
+                  </Link>
+                  <div className="n">
+                    {o.starter ? 'Starter rule. ' : 'Proposed from your trades. '}
+                    {o.rule.reason}
+                  </div>
+                </td>
+                <BacktestCells b={o.backtest ?? null} />
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <p className="n">
+          Proposed rules come from this wallet’s own losing patterns. Starter rules are standard
+          bands anyone can adopt; their backtest on this wallet is often n = 0. Past results, not a
+          prediction.
+        </p>
+      </div>
+    </>
+  );
+}
+
 export function SignRulebook() {
   const params = useSearchParams();
   const wallet = params.get('wallet') ?? '';
@@ -63,9 +117,14 @@ export function SignRulebook() {
   if (loadError) return <p className="error">Could not load the rules: {loadError}</p>;
   if (!data) return <p>Loading rules…</p>;
   const change = data.change;
-  if (!change) return <p className="error">This link has no rules to add or remove.</p>;
+  if (!change) return <ChooseRules data={data} wallet={wallet} />;
 
-  const all = [...data.accepted, ...data.proposed];
+  const starterIds = new Set(data.starters.map((s) => s.rule.id));
+  const all: Pick<RuleView, 'rule' | 'backtest'>[] = [
+    ...data.accepted,
+    ...data.proposed,
+    ...data.starters,
+  ];
   const byId = new Map(all.map((r) => [r.rule.id, r]));
   const rows = [
     ...change.add.map((id) => ({ id, kind: 'add' as const, view: byId.get(id) })),
@@ -130,6 +189,7 @@ export function SignRulebook() {
               <tr key={`${kind}:${id}`}>
                 <td>
                   <span className={`tag ${kind}`}>{kind === 'add' ? 'ADD' : 'REMOVE'}</span>
+                  {starterIds.has(id) && <div className="n">starter</div>}
                 </td>
                 <td>
                   <strong>{view ? `${view.rule.action} ${ruleText(view.rule)}` : id}</strong>

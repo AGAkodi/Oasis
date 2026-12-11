@@ -1,0 +1,260 @@
+{
+  "note": "Real grade of a closed position of a public wallet (not affiliated with Oasis). Agents saw only pre-entry data.",
+  "wallet": "CrasLJ9ywroFd2RN32qC4b2rdCu2tX5CSyBEFnuGSabJ",
+  "position": {
+    "token": "E9e7i6EFjCuJp1o1dXYGy153LhcRRMdxuLoLzZeNbonk",
+    "pool": "9Ctk3DonrrTbkFTTvbUs2Rk1Ks1LZN6NCt1BDtJ8Wj8L",
+    "entry": "2026-12-02T05:39:39.000Z",
+    "size_usd": 38.90992864366848
+  },
+  "features": {
+    "gt_score": {
+      "band": null,
+      "value": null,
+      "evidence_id": null,
+      "missing_reason": "current-only data, entry is 211.4 h old (limit 6 h)"
+    },
+    "top10_pct": {
+      "band": null,
+      "value": null,
+      "evidence_id": null,
+      "missing_reason": "current-only data, entry is 211.4 h old (limit 6 h)"
+    },
+    "holder_count": {
+      "band": null,
+      "value": null,
+      "evidence_id": null,
+      "missing_reason": "no holder count recorded for a period ending before entry"
+    },
+    "ret_1h_prior": {
+      "band": "10_50",
+      "value": 14.97419174780481,
+      "evidence_id": "e159"
+    },
+    "liquidity_usd": {
+      "band": null,
+      "value": null,
+      "evidence_id": null,
+      "missing_reason": "current-only data, entry is 211.4 h old (limit 6 h)"
+    },
+    "ret_24h_prior": {
+      "band": null,
+      "value": null,
+      "evidence_id": null,
+      "missing_reason": "no candle 24h before the last close"
+    },
+    "mint_authority": {
+      "band": null,
+      "value": null,
+      "evidence_id": null,
+      "missing_reason": "current-only data, entry is 211.4 h old (limit 6 h)"
+    },
+    "pool_age_hours": {
+      "band": "lt_6",
+      "value": 4.7363888888888885,
+      "evidence_id": "e156"
+    },
+    "freeze_authority": {
+      "band": null,
+      "value": null,
+      "evidence_id": null,
+      "missing_reason": "current-only data, entry is 211.4 h old (limit 6 h)"
+    },
+    "vol_24h_prior_usd": {
+      "band": null,
+      "value": 37750.53867332378,
+      "evidence_id": "e160"
+    },
+    "size_vs_hourly_vol": {
+      "band": "1_5",
+      "value": 1.2214566441589825,
+      "evidence_id": "e162"
+    }
+  },
+  "evidence": [
+    {
+      "id": "e153",
+      "field": "position_size_usd",
+      "value": 38.90992864366848,
+      "as_of": "2026-12-02T05:39:39.000Z",
+      "source": "coingecko",
+      "endpoint": "/onchain/networks/solana/wallets/{address}/trades"
+    },
+    {
+      "id": "e154",
+      "field": "entry_price_usd",
+      "value": 0.000005566018257567259,
+      "as_of": "2026-12-02T05:39:39.000Z",
+      "source": "coingecko",
+      "endpoint": "/onchain/networks/solana/wallets/{address}/trades"
+    },
+    {
+      "id": "e155",
+      "field": "pool_created_at",
+      "value": "2026-12-02T00:55:28.000Z",
+      "as_of": "2026-12-02T00:55:28.000Z",
+      "source": "coingecko",
+      "endpoint": "/onchain/networks/solana/pools/{pool}"
+    },
+    {
+      "id": "e156",
+      "field": "pool_age_hours",
+      "value": 4.7363888888888885,
+      "as_of": "2026-12-02T05:39:39.000Z",
+      "source": "oasis",
+      "endpoint": "/onchain/networks/solana/pools/{pool}"
+    },
+    {
+      "id": "e157",
+      "field": "close_usd",
+      "value": 0.000005083753976821328,
+      "as_of": "2026-12-02T05:00:00.000Z",
+      "source": "coingecko",
+      "endpoint": "/onchain/networks/solana/pools/{pool}/ohlcv/hour?aggregate=1"
+    },
+    {
+      "id": "e158",
+      "field": "close_usd",
+      "value": 0.000004421647936410383,
+      "as_of": "2026-12-02T04:00:00.000Z",
+      "source": "coingecko",
+      "endpoint": "/onchain/networks/solana/pools/{pool}/ohlcv/hour?aggregate=1"
+    },
+    {
+      "id": "e159",
+      "field": "ret_1h_prior",
+      "value": 14.97419174780481,
+      "as_of": "2026-12-02T05:00:00.000Z",
+      "source": "oasis",
+      "endpoint": "/onchain/networks/solana/pools/{pool}/ohlcv/hour?aggregate=1"
+    },
+    {
+      "id": "e160",
+      "field": "vol_24h_prior_usd",
+      "value": 37750.53867332378,
+      "as_of": "2026-12-02T05:00:00.000Z",
+      "source": "oasis",
+      "endpoint": "/onchain/networks/solana/pools/{pool}/ohlcv/hour?aggregate=1"
+    },
+    {
+      "id": "e161",
+      "field": "volume_usd",
+      "value": 3185.5349782357102,
+      "as_of": "2026-12-02T05:00:00.000Z",
+      "source": "coingecko",
+      "endpoint": "/onchain/networks/solana/pools/{pool}/ohlcv/hour?aggregate=1"
+    },
+    {
+      "id": "e162",
+      "field": "size_vs_hourly_vol",
+      "value": 1.2214566441589825,
+      "as_of": "2026-12-02T05:00:00.000Z",
+      "source": "oasis",
+      "endpoint": "/onchain/networks/solana/pools/{pool}/ohlcv/hour?aggregate=1"
+    },
+    {
+      "id": "e1842",
+      "field": "similar_count",
+      "value": 0,
+      "as_of": "2026-12-02T05:39:39.000Z",
+      "source": "oasis",
+      "endpoint": "oasis:similar_positions"
+    }
+  ],
+  "grade": {
+    "bull": {
+      "claims": [
+        {
+          "text": "The price rose 14.97% in the hour before entry",
+          "evidence_ids": ["e159"]
+        },
+        {
+          "text": "The pool was only 4.74 hours old at entry",
+          "evidence_ids": ["e156"]
+        },
+        {
+          "text": "The position size was 1.22% of the prior hour’s volume",
+          "evidence_ids": ["e162"]
+        }
+      ],
+      "stance": "The entry was reasonable because the token had a strong one‑hour prior gain, the pool was very new, and the trade size was a modest fraction of recent volume.",
+      "grounding": {
+        "errors": [],
+        "attempts": 1,
+        "blanked_fields": [],
+        "dropped_claims": [],
+        "partially_grounded": false
+      },
+      "confidence": 0.75,
+      "invalidation": "No evidence of a negative one‑hour move, a mature pool, or a position larger than 5% of prior hour volume."
+    },
+    "bear": {
+      "claims": [
+        {
+          "text": "The pool was only 4.7 hours old at entry, placing it in the under 6‑hour band.",
+          "evidence_ids": ["e156"]
+        },
+        {
+          "text": "The token’s price rose 14.97% in the hour before entry, which falls in the 10‑50% band.",
+          "evidence_ids": ["e159"]
+        }
+      ],
+      "stance": "The entry was unsound because it was made in a very new pool that had only a few hours of activity, the token had just experienced a large one‑hour gain before entry, and the position size was a significant fraction of the prior hour’s volume.",
+      "grounding": {
+        "errors": [
+          "claim 3: \"$38.9k\" does not match any cited evidence value (e153)",
+          "claim 4: \"24\" does not match any cited evidence value (e160)"
+        ],
+        "attempts": 2,
+        "blanked_fields": [],
+        "dropped_claims": [
+          {
+            "text": "The position size was $38.9k, a large amount relative to the prior hour’s volume.",
+            "evidence_ids": ["e153"]
+          },
+          {
+            "text": "The prior 24‑hour volume was $37.8k, indicating limited liquidity.",
+            "evidence_ids": ["e160"]
+          }
+        ],
+        "partially_grounded": true
+      },
+      "confidence": 0.7,
+      "invalidation": "No evidence suggests the entry was sound; all available data point to high risk."
+    },
+    "judge": {
+      "claims": [
+        {
+          "text": "The price rose 14.97% in the hour before entry",
+          "evidence_ids": ["e159"]
+        },
+        {
+          "text": "The pool was only 4.74 hours old at entry",
+          "evidence_ids": ["e156"]
+        },
+        {
+          "text": "The position size was 1.22% of the prior hour’s volume",
+          "evidence_ids": ["e162"]
+        }
+      ],
+      "reason": "one‑hour gain 14.97%, pool age 4.74 h, size 1.22% of prior hour volume",
+      "stance": "The entry was reasonable given the strong short‑term price rise, very new pool and modest position size relative to recent volume.",
+      "verdict": "GOOD_ENTRY",
+      "grounding": {
+        "errors": [],
+        "attempts": 1,
+        "blanked_fields": [],
+        "dropped_claims": [],
+        "partially_grounded": false
+      },
+      "confidence": 0.8,
+      "invalidation": "If the pool were older, the one‑hour move were negative, or the position exceeded about 5% of the prior hour’s volume, the assessment would change.",
+      "deciding_evidence_ids": ["e159", "e156", "e162"]
+    },
+    "partially_grounded": true,
+    "model": "debate=openai/gpt-oss-20b;judge=openai/gpt-oss-120b",
+    "prompt_version": "bull.v1+bear.v1+judge.v1+rules.v1"
+  },
+  "attribution": "Data by CoinGecko",
+  "disclaimer": "Scores and verdicts are Oasis's own analysis, not CoinGecko data or financial advice."
+}

@@ -8,7 +8,9 @@ import {
   DISCLAIMER,
   isSolanaAddress,
   rulebookHash,
+  isStarterRuleId,
   ruleSchema,
+  STARTER_RULES,
   type Rule,
 } from '@oasis/shared';
 import { and, eq, inArray } from 'drizzle-orm';
@@ -398,6 +400,8 @@ export async function getRulebookTool(deps: OasisDeps, wallet: string): Promise<
       ' MISMATCH: the accepted rules in the Oasis database do not hash to the signed on-chain value.';
   }
 
+  const have = new Set(rows.map((r) => (r.rule as Rule).id));
+  const starters = STARTER_RULES.filter((r) => !have.has(r.id));
   const lines = [
     `Rulebook for ${wallet}: ${accepted.length} accepted, ${proposed.length} proposed.`,
     ...accepted.map(
@@ -414,12 +418,20 @@ export async function getRulebookTool(deps: OasisDeps, wallet: string): Promise<
         (r) =>
           `REVIEW: ${r.rule_id} now has a negative backtest on the latest ${r.n} positions (net ${usd(r.net_effect_usd)}, skipped ${r.skipped}). Consider removing it with propose_rule_change.`,
       ),
+    ...(starters.length
+      ? [
+          `Starter rules you can adopt (standard bands, not mined from your trades): ` +
+            starters.map((r) => `${r.action} ${r.id}`).join(', ') +
+            '. Add one with propose_rule_change.',
+        ]
+      : []),
     chainNote,
     `${ATTRIBUTION}. ${DISCLAIMER}`,
   ];
   return {
     json: stamp({
       wallet,
+      starters,
       source: onchain ? 'chain+database' : 'database',
       accepted: accepted.map((r) => ({ rule: r.rule, backtest: r.backtest })),
       proposed: proposed.map((r) => ({ rule: r.rule, backtest: r.backtest })),
@@ -451,6 +463,7 @@ export async function proposeRuleChangeTool(
   const problems: string[] = [];
   for (const id of add) {
     const r = byId.get(id);
+    if (!r && isStarterRuleId(id)) continue; // a starter rule the wallet has not adopted yet
     if (!r) problems.push(`${id} is not a known rule for this wallet (run analyze_wallet first)`);
     else if (r.status === 'ACCEPTED') problems.push(`${id} is already accepted`);
   }

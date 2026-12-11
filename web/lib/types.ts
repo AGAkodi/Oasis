@@ -41,6 +41,8 @@ export interface RulesResponse {
   rulebook_pda: string;
   accepted: RuleView[];
   proposed: RuleView[];
+  /** Standard-band rules the wallet can adopt without its own history. */
+  starters: { rule: Rule; backtest: Backtest }[];
   rules_hash: string;
   onchain: OnchainRulebook | null;
   hash_match: boolean | null;

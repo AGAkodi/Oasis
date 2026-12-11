@@ -118,6 +118,10 @@ export default async function RecordPage({ params }: { params: Promise<{ wallet:
         ) : (
           <p>No rulebook signed on-chain yet.</p>
         )}
+        <p className="n">
+          <a href={`/sign?wallet=${data.wallet}`}>Choose a rule to sign</a> (proposed or starter
+          rules).
+        </p>
         {data.rules.accepted.length > 0 && (
           <ul>
             {data.rules.accepted.map((r) => (

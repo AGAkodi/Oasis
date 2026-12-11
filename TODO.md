@@ -58,7 +58,7 @@ Acceptance: `pnpm build` and `pnpm test` pass on an empty project. The secret sc
   - [x] `getSolPriceRange(from, to)`
 - [x] Write `scripts/day0.ts` that calls every wrapper once against a real active Solana wallet and its tokens, and saves raw JSON to `server/fixtures/`.
 - [x] Find a demo wallet: use `/onchain/networks/solana/tokens/{token}/top_traders` on a few active long-tail tokens and pick a public wallet with 30 to 150 swaps in the last 90 days, at least 10 closed positions, and a mix of wins and losses. Record its address in `DECISIONS.md` and label it a public wallet everywhere it appears.
-- [ ] GATE: Report which endpoints worked on the Analyst key, especially wallet trades and wallet PnL, plus any field that differs from `CLAUDE.md`. If wallet trades fails, propose Helius or Solana RPC swap parsing as the fallback and wait.
+- [x] GATE: Report which endpoints worked on the Analyst key, especially wallet trades and wallet PnL, plus any field that differs from `CLAUDE.md`. If wallet trades fails, propose Helius or Solana RPC swap parsing as the fallback and wait.
 
 Acceptance: fixtures exist for every endpoint, all `zod` schemas pass on them, the demo wallet is chosen.
 
@@ -115,7 +115,7 @@ Acceptance: every closed position of the demo wallet has an entry snapshot. Null
 - [x] `agents/validate.ts`: the grounding validator from `CLAUDE.md` section 9.
 - [x] `agents/grade.ts`: run Bull and Bear (in parallel), validate, then Judge, validate, store in `grades` with model and prompt version.
 - [x] Tests: validator rejects an invented number, accepts a correctly rounded one, accepts `$1.2k` style formatting of a cited value.
-- [ ] Run grading on the demo wallet. Save 3 example grades to `docs/examples/` for the README.
+- [x] Run grading on the demo wallet. Save 3 example grades to `docs/examples/` for the README.
 
 Acceptance: every closed position has a grade. No grade contains an unvalidated number. The count of `partially_grounded` grades is reported.
 

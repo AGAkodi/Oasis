@@ -20,9 +20,11 @@ export const INSTRUCTIONS = [
   "Oasis grades a Solana wallet's past swaps using only data from before each trade, finds the",
   "trader's losing patterns and turns them into rules the trader signs into an on-chain rulebook.",
   'Tools: analyze_wallet (autopsy, patterns, proposed rules with backtests, scoreboard),',
-  'get_rulebook (accepted and proposed rules), propose_rule_change (a signing link; Oasis never',
-  "signs or trades). Data by CoinGecko. Scores and verdicts are Oasis's own analysis, not",
-  'financial advice.',
+  'get_rulebook (accepted, proposed and starter rules), propose_rule_change (a signing link;',
+  'Oasis never signs or trades), check_trade (signed rules first, then the agents; the verdict is',
+  'committed on Solana devnet before the outcome is known) and get_track_record (settled',
+  "verdicts). Data by CoinGecko. Scores and verdicts are Oasis's own analysis, not CoinGecko data",
+  'or financial advice.',
 ].join(' ');
 
 const wallet = z.string().describe('Solana wallet address (base58)');

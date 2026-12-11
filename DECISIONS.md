@@ -538,3 +538,22 @@ Differences from CLAUDE.md found at Day 0:
 - Wording: no "guaranteed", "predict", "edge" or "advice" in UI or tool text except inside the
   disclaimers. The grounding validator now also rejects agent claims using those words (retry,
   then the claim is dropped), so model output follows the same rule.
+
+## Phase 13: starter rules and grading (2026-12-11)
+
+- Starter rules (approved by the user on 2026-12-11, not in TODO.md): three standard bands any
+  trader can adopt before their own history proposes rules, so a new wallet can sign a rulebook
+  and see `check_trade` block. `BLOCK pool_age_hours_lt_6`, `BLOCK ret_1h_prior_gte_50`,
+  `CAUTION holder_count_lt_500`, built with `ruleFromBand` from the fixed bands (nothing new), each
+  labelled "starter rule, not mined from your trades", with its backtest on the wallet shown as
+  usual (often n = 0). They are offered only while the wallet has no row for that rule id. On
+  acceptance (chain hash must match, as for any rule) they get a normal ACCEPTED row, so
+  `check_trade` applies them like any rule. `get_rulebook` lists them; `propose_rule_change`
+  accepts their ids; `/sign?wallet=` with no change lists proposed and starter rules to pick from.
+- Phase 1 GATE box ticked: the endpoint report was given at the time (see Phase 1 above) and the
+  user said to start Phase 2; the tick was missed.
+- Grading batch on 2026-12-11 (free Groq tier): 10 of 28 demo positions graded (6 BAD_ENTRY,
+  2 UNCLEAR, 2 GOOD_ENTRY), 5 of 10 partially grounded (claims dropped by the validator), then the
+  daily token limit. Three example grades saved in `docs/examples/`. The rest continues in daily
+  batches. These grades are in the local database; the hosted demo wallet has its own (1 so far).
+- The MCP server description now names all five tools.
