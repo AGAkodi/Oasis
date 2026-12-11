@@ -142,22 +142,22 @@ Acceptance: running `pnpm analyze <wallet>` prints the top patterns with n, prop
 
 ## Phase 6: MCP server, part 1
 
-- [ ] `mcp/server.ts`: MCP server with stdio transport and Streamable HTTP transport (`/mcp`). Server name `oasis`, a version, and short instructions describing the tools.
-- [ ] Tool `analyze_wallet`:
+- [x] `mcp/server.ts`: MCP server with stdio transport and Streamable HTTP transport (`/mcp`). Server name `oasis`, a version, and short instructions describing the tools.
+- [x] Tool `analyze_wallet`:
   - Input: `{ wallet: string, lookback_days?: number (default 90, max 90), max_positions?: number (default 50) }`
   - Validate the address is base58 Solana.
   - Runs sync, positions, features, grades, patterns, proposals, backtests, scoreboard. Sends MCP progress notifications for each stage.
   - Reuses stored grades when nothing changed.
   - Returns JSON plus a short text summary: closed positions, scoreboard, top 3 patterns with n, proposed rules with backtests, a signing link `${PUBLIC_BASE_URL}/sign?wallet=...&add=...`, `attribution`, `disclaimer`.
-- [ ] Tool `get_rulebook`:
+- [x] Tool `get_rulebook`:
   - Input: `{ wallet: string }`
   - Returns accepted rules (from chain once phase 7 exists, from DB until then), proposed rules, backtests, on-chain version and PDA address.
-- [ ] Tool `propose_rule_change`:
+- [x] Tool `propose_rule_change`:
   - Input: `{ wallet: string, add?: string[], remove?: string[] }` (rule ids)
   - Returns the signing URL with the change filled in. Never signs anything.
-- [ ] Clear error messages for: invalid address, wallet with no swaps, CoinGecko failure, rate limit.
-- [ ] Add a `server/README.md` snippet showing the Claude Desktop and Cursor config for both stdio and HTTP.
-- [ ] Manually test in Claude Desktop or Claude Code: "Analyze wallet <demo wallet>." Save the output to `docs/examples/analyze_wallet.json`.
+- [x] Clear error messages for: invalid address, wallet with no swaps, CoinGecko failure, rate limit.
+- [x] Add a `server/README.md` snippet showing the Claude Desktop and Cursor config for both stdio and HTTP.
+- [x] Manually test in Claude Desktop or Claude Code: "Analyze wallet <demo wallet>." Save the output to `docs/examples/analyze_wallet.json`.
 
 Acceptance: the three tools work from a real MCP client against the demo wallet.
 

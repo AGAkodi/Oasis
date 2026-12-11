@@ -15,7 +15,8 @@
     "analyze": "tsx scripts/analyze.ts",
     "mcp": "tsx src/mcp/main.ts",
     "mcp:http": "tsx src/mcp/main.ts --http",
-    "start": "node dist/mcp/main.js --http"
+    "start": "node dist/mcp/main.js --http",
+    "mcp:smoke": "tsx scripts/mcp-smoke.ts"
   },
   "dependencies": {
     "@electric-sql/pglite": "0.6.3",

@@ -1,0 +1,126 @@
+/**
+ * Oasis MCP server entry point.
+ *   stdio (local):            tsx src/mcp/main.ts
+ *   Streamable HTTP (hosted): tsx src/mcp/main.ts --http [--port 3000]   -> POST/GET/DELETE /mcp
+ * stdout is reserved for MCP in stdio mode; logs go to stderr.
+ */
+import { randomUUID } from 'node:crypto';
+import { createServer, type IncomingMessage } from 'node:http';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
+import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
+import { isInitializeRequest } from '@modelcontextprotocol/sdk/types.js';
+import { createLlm } from '../agents/llm.js';
+import { createCoinGeckoClient } from '../coingecko/index.js';
+import { loadConfig } from '../config.js';
+import { openDb } from '../db/index.js';
+import { createLogger } from '../log.js';
+import { createOasisServer } from './server.js';
+import type { OasisDeps } from './tools.js';
+
+const log = createLogger({ component: 'mcp' });
+const config = loadConfig();
+const cacheDir = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '.cache');
+const { db, close, checkpoint } = await openDb(config.DATABASE_URL);
+
+let llm: OasisDeps['llm'];
+try {
+  llm = createLlm(config, log);
+} catch (e) {
+  log.warn('LLM not configured; analyze_wallet will skip grading', {
+    error: (e as Error).message,
+  });
+}
+const deps: OasisDeps = {
+  db,
+  cg: createCoinGeckoClient(config, cacheDir),
+  config,
+  llm,
+  log,
+  checkpoint,
+};
+
+const shutdown = async () => {
+  await close().catch(() => {});
+  process.exit(0);
+};
+process.on('SIGINT', shutdown);
+process.on('SIGTERM', shutdown);
+
+const args = process.argv.slice(2);
+if (!args.includes('--http')) {
+  await createOasisServer(deps).connect(new StdioServerTransport());
+  log.info('oasis MCP server on stdio');
+} else {
+  const portArg = args[args.indexOf('--port') + 1];
+  const port = Number(process.env.PORT ?? (args.includes('--port') ? portArg : 3000));
+  const sessions = new Map<string, StreamableHTTPServerTransport>();
+
+  const readJson = (req: IncomingMessage) =>
+    new Promise<unknown>((resolve, reject) => {
+      let body = '';
+      req.on('data', (c: Buffer) => {
+        body += c.toString('utf8');
+        if (body.length > 1_000_000) reject(new Error('body too large'));
+      });
+      req.on('end', () => {
+        try {
+          resolve(body ? JSON.parse(body) : undefined);
+        } catch (e) {
+          reject(e as Error);
+        }
+      });
+      req.on('error', reject);
+    });
+
+  createServer(async (req, res) => {
+    const url = new URL(req.url ?? '/', 'http://localhost');
+    if (url.pathname === '/health') {
+      res.writeHead(200, { 'content-type': 'application/json' }).end('{"ok":true}');
+      return;
+    }
+    if (url.pathname !== '/mcp') {
+      res.writeHead(404).end();
+      return;
+    }
+    try {
+      const sid = req.headers['mcp-session-id'];
+      const existing = typeof sid === 'string' ? sessions.get(sid) : undefined;
+      if (req.method === 'POST') {
+        const body = await readJson(req);
+        if (existing) return void (await existing.handleRequest(req, res, body));
+        if (!isInitializeRequest(body)) {
+          res.writeHead(400, { 'content-type': 'application/json' }).end(
+            JSON.stringify({
+              jsonrpc: '2.0',
+              error: { code: -32000, message: 'No valid session. Send initialize first.' },
+              id: null,
+            }),
+          );
+          return;
+        }
+        const transport = new StreamableHTTPServerTransport({
+          sessionIdGenerator: () => randomUUID(),
+          onsessioninitialized: (id) => {
+            sessions.set(id, transport);
+          },
+        });
+        transport.onclose = () => {
+          if (transport.sessionId) sessions.delete(transport.sessionId);
+        };
+        await createOasisServer(deps).connect(transport);
+        await transport.handleRequest(req, res, body);
+        return;
+      }
+      if ((req.method === 'GET' || req.method === 'DELETE') && existing) {
+        await existing.handleRequest(req, res);
+        return;
+      }
+      res.writeHead(400).end('Missing or unknown mcp-session-id');
+    } catch (e) {
+      log.error('mcp http error', { error: (e as Error).message });
+      if (!res.headersSent) res.writeHead(500).end();
+    }
+  }).listen(port, () => log.info('oasis MCP server on HTTP', { port, path: '/mcp' }));
+}

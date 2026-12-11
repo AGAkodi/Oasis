@@ -324,3 +324,27 @@ Differences from CLAUDE.md found at Day 0:
   (size under 1% of prior-hour volume, won 2 of 10; holder count 2,000 to 10,000, won 1 of 5;
   1-hour prior move -10% to 10%, won 2 of 8). Actual $71.82, Hold SOL -$7.21 (n=28 each). Follow
   the Judge waits for the daily grading batches.
+
+## Phase 6: MCP server, part 1 (2026-12-11)
+
+- MCP SDK `@modelcontextprotocol/sdk` 1.32.2, `registerTool` with zod input schemas. stdio and
+  Streamable HTTP (`/mcp`, one transport per session, `/health` for hosting) in `src/mcp/main.ts`.
+- Tool logic lives in `src/mcp/tools.ts`, independent of the transport, so tests call the real
+  server through the SDK's in-memory client.
+- `analyze_wallet` grades only positions without a stored grade and snapshots only positions
+  without a snapshot (re-snapshotting would renumber evidence that stored grades cite). Grading
+  stops after `GRADE_BUDGET_SECONDS` (default 240) or at the first daily-limit error and says how
+  many positions remain; free LLM tiers are far slower than an MCP client will wait.
+- `max_positions` takes the most recent N closed positions; patterns, rules and the scoreboard are
+  computed over that same set.
+- "Weakest patterns" in the summary need n >= 3; thinner bands are in the JSON but not headlined.
+- `get_rulebook` reads the database until the phase 7 program exists; it already returns the
+  `rules_hash` that will be stored on-chain.
+- Signing links need `PUBLIC_BASE_URL`; without it the tools say the page is not configured
+  rather than invent a URL.
+- The empty-wallet test uses a real CoinGecko response captured for the devnet agent address,
+  which has never swapped on Solana mainnet (`server/fixtures/empty_wallet/`).
+- The `claude` CLI is not installed here, so the manual check used the official MCP TypeScript SDK
+  client over stdio (`pnpm mcp:smoke <wallet>`), the same transport Claude Desktop uses. Output is
+  in `docs/examples/analyze_wallet.json`. Grades were 0 at that moment (daily LLM limit), and the
+  output says so.
