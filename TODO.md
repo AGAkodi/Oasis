@@ -258,18 +258,18 @@ Acceptance: green test run, no secrets, no crashes on the three test wallets.
 ## Phase 13: README, screenshots, demo, submission
 
 - [ ] `README.md` with:
-  - [ ] One-line pitch and the problem
-  - [ ] What Oasis does (autopsy, rulebook, guard) and the five MCP tools
+  - [x] One-line pitch and the problem
+  - [x] What Oasis does (autopsy, rulebook, guard) and the five MCP tools
   - [ ] Live links: MCP URL, web app, program ID with explorer link, demo video
-  - [ ] Setup steps from a fresh clone, including Anchor build and deploy, and `.env.example`
-  - [ ] MCP config snippets for Claude Desktop, Claude Code and Cursor
-  - [ ] "How CoinGecko API is used": each endpoint and what it feeds
-  - [ ] "How Solana is used": wallet history in, Rulebook and Verdict PDAs out, signing, settlement
-  - [ ] Architecture diagram
-  - [ ] Limits: sample sizes, data that is current only, app-attested settlement prices, devnet only
-  - [ ] Statement that the project was built from 1 Dec 2026 for Long Tail, plus any reuse disclosed from `DECISIONS.md`
-  - [ ] CoinGecko attribution
-  - [ ] 2 to 4 screenshots or GIFs in `docs/screenshots/`: analyze output in Claude, the signing page, a blocked `check_trade`, the track record
+  - [x] Setup steps from a fresh clone, including Anchor build and deploy, and `.env.example`
+  - [x] MCP config snippets for Claude Desktop, Claude Code and Cursor
+  - [x] "How CoinGecko API is used": each endpoint and what it feeds
+  - [x] "How Solana is used": wallet history in, Rulebook and Verdict PDAs out, signing, settlement
+  - [x] Architecture diagram
+  - [x] Limits: sample sizes, data that is current only, app-attested settlement prices, devnet only
+  - [x] Statement that the project was built from 1 Dec 2026 for Long Tail, plus any reuse disclosed from `DECISIONS.md`
+  - [x] CoinGecko attribution
+  - [x] 2 to 4 screenshots or GIFs in `docs/screenshots/`: analyze output in Claude, the signing page, a blocked `check_trade`, the track record
 - [ ] Record the 3-minute demo:
   1. 0:00 to 0:20: the problem
   2. 0:20 to 1:00: "Analyze this wallet" in Claude, patterns with counts, scoreboard
