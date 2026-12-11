@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "tsc -p tsconfig.build.json && node -e \"require('fs').cpSync('src/agents/prompts','dist/agents/prompts',{recursive:true})\"",
+    "build": "tsc -p tsconfig.build.json && node -e \"require('fs').cpSync('src/agents/prompts','dist/agents/prompts',{recursive:true});require('fs').cpSync('src/chain/idl/oasis.json','dist/chain/idl/oasis.json')\"",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",
     "day0": "tsx scripts/day0.ts",
@@ -16,17 +16,22 @@
     "mcp": "tsx src/mcp/main.ts",
     "mcp:http": "tsx src/mcp/main.ts --http",
     "start": "node dist/mcp/main.js --http",
-    "mcp:smoke": "tsx scripts/mcp-smoke.ts"
+    "mcp:smoke": "tsx scripts/mcp-smoke.ts",
+    "chain:init": "tsx scripts/chain-init.ts"
   },
   "dependencies": {
+    "@anchor-lang/core": "1.2.1",
     "@electric-sql/pglite": "0.6.3",
     "@modelcontextprotocol/sdk": "1.32.2",
     "@oasis/shared": "workspace:*",
+    "@solana/web3.js": "1.99.0",
+    "bn.js": "5.2.3",
     "drizzle-orm": "0.45.4",
     "pg": "8.23.1",
     "zod": "4.6.7"
   },
   "devDependencies": {
+    "@types/bn.js": "5.2.0",
     "@types/pg": "8.23.1",
     "drizzle-kit": "0.31.11",
     "tsx": "4.23.15"

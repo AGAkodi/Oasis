@@ -163,23 +163,23 @@ Acceptance: the three tools work from a real MCP client against the demo wallet.
 
 ## Phase 7: Anchor program
 
-- [ ] Scaffold `programs/oasis` with Anchor. Record Anchor and Solana CLI versions in `DECISIONS.md`.
-- [ ] Accounts:
+- [x] Scaffold `programs/oasis` with Anchor. Record Anchor and Solana CLI versions in `DECISIONS.md`.
+- [x] Accounts:
   - `AgentConfig` PDA, seeds `["config"]`: `admin: Pubkey`, `agent: Pubkey`, `bump`
   - `Rulebook` PDA, seeds `["rulebook", user]`: `authority: Pubkey`, `version: u32`, `rules_hash: [u8; 32]`, `rule_count: u16`, `updated_at: i64`, `bump`
   - `Counter` PDA, seeds `["counter", user]`: `next_seq: u64`, `bump`
   - `Verdict` PDA, seeds `["verdict", user, seq.to_le_bytes()]`: `user`, `seq: u64`, `token_mint: Pubkey`, `side: u8`, `decision: u8`, `confidence_bps: u16`, `rulebook_version: u32`, `evidence_hash: [u8; 32]`, `entry_price_e9: u64`, `horizon_secs: u32`, `committed_at: i64`, `settled: bool`, `outcome_price_e9: u64`, `result: u8`, `bump`
-- [ ] Instructions:
+- [x] Instructions:
   - `init_config(agent)`: signer admin, once
   - `upsert_rulebook(rules_hash, rule_count)`: signer is the user, creates or updates their rulebook, bumps version
   - `commit_verdict(seq, token_mint, side, decision, confidence_bps, rulebook_version, evidence_hash, entry_price_e9, horizon_secs)`: signer must be the agent, `seq` must equal `counter.next_seq`, creates the counter on first use, increments after
   - `settle_verdict(seq, outcome_price_e9, result)`: signer must be the agent, only when `now >= committed_at + horizon_secs`, only once
-- [ ] Errors: `Unauthorized`, `WrongSeq`, `TooEarly`, `AlreadySettled`, `BadEnum`.
-- [ ] Emit events for each instruction.
-- [ ] `anchor test` covering: rulebook create and update by owner, update by someone else fails, commit in order works, skipped seq fails, non-agent commit fails, early settle fails, double settle fails.
-- [ ] Deploy to devnet. Run `init_config` with the agent key. Put the program ID in `.env`, `Anchor.toml` and `DECISIONS.md`.
-- [ ] `server/src/chain/`: typed client from the IDL with `commitVerdict`, `settleVerdict`, `readRulebook(user)`, `readVerdict(user, seq)`, `nextSeq(user)`.
-- [ ] `rules_hash` = SHA-256 of canonical JSON of the sorted accepted rule ids and their definitions. `get_rulebook` checks that the DB rules hash to the on-chain value and reports a mismatch.
+- [x] Errors: `Unauthorized`, `WrongSeq`, `TooEarly`, `AlreadySettled`, `BadEnum`.
+- [x] Emit events for each instruction.
+- [x] `anchor test` covering: rulebook create and update by owner, update by someone else fails, commit in order works, skipped seq fails, non-agent commit fails, early settle fails, double settle fails.
+- [x] Deploy to devnet. Run `init_config` with the agent key. Put the program ID in `.env`, `Anchor.toml` and `DECISIONS.md`.
+- [x] `server/src/chain/`: typed client from the IDL with `commitVerdict`, `settleVerdict`, `readRulebook(user)`, `readVerdict(user, seq)`, `nextSeq(user)`.
+- [x] `rules_hash` = SHA-256 of canonical JSON of the sorted accepted rule ids and their definitions. `get_rulebook` checks that the DB rules hash to the on-chain value and reports a mismatch.
 
 Acceptance: program deployed on devnet, all program tests pass, the server can read a rulebook and commit a test verdict.
 

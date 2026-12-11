@@ -1,0 +1,56 @@
+[package]
+name = "oasis"
+version = "0.1.0"
+description = "Oasis on-chain rulebook and verdict record (devnet)"
+edition = "2021"
+
+[lib]
+crate-type = ["cdylib", "lib"]
+name = "oasis"
+
+[features]
+default = []
+cpi = ["no-entrypoint"]
+no-entrypoint = []
+no-idl = []
+no-log-ix-name = []
+idl-build = ["anchor-lang/idl-build"]
+anchor-debug = []
+custom-heap = []
+custom-panic = []
+
+[dependencies]
+anchor-lang = { version = "=1.2.1", features = ["init-if-needed"] }
+
+[dev-dependencies]
+litesvm = "0.15"
+solana-keypair = "3"
+solana-message = "4.2.4"
+solana-signer = "3"
+solana-transaction = "4.1.5"
+# LiteSVM 0.15.2 does not compile against the Agave 4.2 runtime crates; hold them at 4.1.x.
+agave-feature-set = "~4.1"
+agave-reserved-account-keys = "~4.1"
+solana-bpf-loader-program = "~4.1"
+solana-builtins = "~4.1"
+solana-builtins-default-costs = "~4.1"
+solana-compute-budget = "~4.1"
+solana-compute-budget-instruction = "~4.1"
+solana-compute-budget-program = "~4.1"
+solana-fee = "~4.1"
+solana-program-runtime = "~4.1"
+solana-svm-callback = "~4.1"
+solana-svm-feature-set = "~4.1"
+solana-svm-log-collector = "~4.1"
+solana-svm-measure = "~4.1"
+solana-svm-timings = "~4.1"
+solana-svm-type-overrides = "~4.1"
+solana-syscalls = "~4.1"
+solana-system-program = "~4.1"
+solana-transaction-context = "~4.1"
+solana-vote-program = "~4.1"
+solana-zk-elgamal-proof-program = "~4.1"
+solana-zk-token-proof-program = "~4.1"
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(target_os, values("solana"))'] }

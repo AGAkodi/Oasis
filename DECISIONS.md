@@ -348,3 +348,37 @@ Differences from CLAUDE.md found at Day 0:
   client over stdio (`pnpm mcp:smoke <wallet>`), the same transport Claude Desktop uses. Output is
   in `docs/examples/analyze_wallet.json`. Grades were 0 at that moment (daily LLM limit), and the
   output says so.
+
+## Phase 7: Anchor program (2026-12-11)
+
+- Toolchain (WSL Ubuntu, GLIBC 2.43): Rust 1.100.1, Solana CLI 4.1.2 (Agave), Anchor CLI 1.2.1
+  via AVM, `anchor-lang` =1.2.1 with `init-if-needed` (default `solana-v3` crates). 4.1.2 is the
+  Solana CLI that Anchor 1.2 is tested against. Pinned in `Anchor.toml` `[toolchain]`.
+- TypeScript client: `@anchor-lang/core` 1.2.1 (Anchor 1.0 renamed `@coral-xyz/anchor`) with
+  `@solana/web3.js` 1.99.0, the line `@anchor-lang/core` depends on. CLAUDE.md names the old
+  package; this is the same library under its current name.
+- Program ID `57tFa9JdWYhGuWK2SeoibAa5nasEfq45oa1yT2G3WWLi` (devnet). Its keypair lives in
+  `.keys/oasis-program.keypair.json` (gitignored) and is copied to `target/deploy/` before a build,
+  so the ID survives a clean `target/`. Deployed 2026-12-11 for about 0.49 SOL.
+- `init_config` ran with admin = agent = the devnet agent key
+  `4zrAZWPvVHvTmCZy2as7PPqma6GBpfDX65fb4186F58x`. Config PDA
+  `9f2DaAtbd4hWAwBesE6tm3wgNn3U5A1Azw4VGgTbnpL2`.
+- Smoke test: one verdict committed at seq 0 for the agent's own address (a devnet test user, not a
+  trader), labelled as a test in its evidence hash input, and read back. `pnpm chain:init --smoke`.
+- Field encodings: side 0 BUY / 1 SELL; decision 0 PROCEED / 1 CAUTION / 2 BLOCK; result
+  1 RIGHT / 2 WRONG / 3 NEUTRAL (Oasis's own label; 0 = unsettled); confidence in basis points
+  (max 10000); prices as integer USD x 1e9, 0 when unknown. Anything else is `BadEnum`.
+- `upsert_rulebook` uses `init_if_needed` on a PDA seeded by the signer, so nobody can write
+  another user's rulebook (the authority check is a second guard). The counter is created on the
+  first commit, as the TODO says.
+- Program tests run on LiteSVM through `cargo test` (the `anchor test` script), not a local
+  validator: fast, and the clock can be moved for the settle-window tests. LiteSVM 0.12 could not
+  load a program built by Solana 4.1.2 (newer SBPF version); 0.15.2 runs the Agave 4.1 runtime but
+  does not compile against the 4.2 runtime crates cargo picked, so the Agave runtime crates are held
+  at `~4.1` in dev-dependencies. `Cargo.lock` is committed.
+- Run the tests with `anchor test --skip-build --skip-deploy` (Anchor.toml points at devnet, so a
+  bare `anchor test` would deploy). Building on WSL's own disk (`CARGO_TARGET_DIR`) is about 5x
+  faster than on `/mnt/c`.
+- `rules_hash` = `rulebookHash()` in `@oasis/shared`: SHA-256 of canonical JSON of the accepted rules
+  sorted by id, each with its full definition. `get_rulebook` reads the on-chain rulebook, returns
+  its PDA and version, and reports `hash_match`; a mismatch is stated in the text.

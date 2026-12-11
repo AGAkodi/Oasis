@@ -1,0 +1,21 @@
+[toolchain]
+anchor_version = "1.2.1"
+solana_version = "4.1.2"
+package_manager = "pnpm"
+
+[features]
+resolution = true
+skip-lint = false
+
+[programs.localnet]
+oasis = "57tFa9JdWYhGuWK2SeoibAa5nasEfq45oa1yT2G3WWLi"
+
+[programs.devnet]
+oasis = "57tFa9JdWYhGuWK2SeoibAa5nasEfq45oa1yT2G3WWLi"
+
+[provider]
+cluster = "devnet"
+wallet = ".keys/agent-devnet.keypair.json"
+
+[scripts]
+test = "cargo test -p oasis --test program -- --test-threads=1"

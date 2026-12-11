@@ -14,6 +14,8 @@ import {
 import { and, eq, inArray } from 'drizzle-orm';
 import { gradePosition, latestGrades } from '../agents/grade.js';
 import type { AgentModels, LlmProvider } from '../agents/llm.js';
+import { rulebookPda, type RulebookOnChain } from '../chain/client.js';
+import { PublicKey } from '@solana/web3.js';
 import { CoinGeckoError } from '../coingecko/client.js';
 import type { CoinGeckoClient } from '../coingecko/client.js';
 import type { Config } from '../config.js';
@@ -36,6 +38,8 @@ export interface OasisDeps {
   /** Durable write point after each grade (PGlite). */
   checkpoint?: () => Promise<void>;
   now?: () => number;
+  /** On-chain reads (devnet). Absent when no program is configured. */
+  chain?: { readRulebook(wallet: string): Promise<RulebookOnChain | null> };
 }
 
 export interface ToolResult<T = Record<string, unknown>> {
@@ -342,6 +346,29 @@ export async function getRulebookTool(deps: OasisDeps, wallet: string): Promise<
   const proposed = rows.filter((r) => r.status === 'PROPOSED');
   const acceptedRules = accepted.map((r) => ruleSchema.parse(r.rule));
   const hash = rulebookHash(acceptedRules);
+  const pda = rulebookPda(new PublicKey(wallet)).toBase58();
+
+  let onchain: RulebookOnChain | null = null;
+  let chainNote: string;
+  if (!deps.chain) {
+    chainNote = 'On-chain reads are not configured on this server; showing the Oasis database.';
+  } else {
+    try {
+      onchain = await deps.chain.readRulebook(wallet);
+      chainNote = onchain
+        ? `On-chain rulebook v${onchain.version} (${onchain.rule_count} rules) at ${pda} on Solana devnet.`
+        : 'No rulebook signed on-chain yet for this wallet.';
+    } catch (e) {
+      chainNote = `Could not read the on-chain rulebook: ${(e as Error).message}`;
+    }
+  }
+  // The DB rules are trusted only when they hash to what the trader signed on-chain.
+  const hashMatch = onchain ? onchain.rules_hash === hash : null;
+  if (hashMatch === false) {
+    chainNote +=
+      ' MISMATCH: the accepted rules in the Oasis database do not hash to the signed on-chain value.';
+  }
+
   const lines = [
     `Rulebook for ${wallet}: ${accepted.length} accepted, ${proposed.length} proposed.`,
     ...accepted.map(
@@ -352,19 +379,21 @@ export async function getRulebookTool(deps: OasisDeps, wallet: string): Promise<
       (r) =>
         `- PROPOSED ${(r.rule as Rule).action} ${(r.rule as Rule).id}: ${(r.rule as Rule).reason}`,
     ),
-    'On-chain rulebook: not available yet (read from the Oasis database).',
+    chainNote,
     `${ATTRIBUTION}. ${DISCLAIMER}`,
   ];
   return {
     json: stamp({
       wallet,
-      source: 'database',
+      source: onchain ? 'chain+database' : 'database',
       accepted: accepted.map((r) => ({ rule: r.rule, backtest: r.backtest })),
       proposed: proposed.map((r) => ({ rule: r.rule, backtest: r.backtest })),
       rules_hash: hash,
-      onchain_version: accepted[0]?.onchain_version ?? null,
-      rulebook_pda: null,
-      onchain_note: 'The on-chain rulebook is read once the Solana program is deployed.',
+      rulebook_pda: pda,
+      onchain: onchain,
+      onchain_version: onchain?.version ?? null,
+      hash_match: hashMatch,
+      onchain_note: chainNote,
     }),
     text: lines.join('\n'),
   };

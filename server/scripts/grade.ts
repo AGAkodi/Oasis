@@ -48,7 +48,9 @@ try {
       failures.push(`${id}: ${e instanceof Error ? e.message : String(e)}`);
       console.log(`FAILED ${id}: ${e instanceof Error ? e.message : String(e)}`);
       if (e instanceof Error && /daily token limit/.test(e.message)) {
-        console.log('Daily LLM token limit reached. Run pnpm grade again later; graded positions are kept.');
+        console.log(
+          'Daily LLM token limit reached. Run pnpm grade again later; graded positions are kept.',
+        );
         break;
       }
     }

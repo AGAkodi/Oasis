@@ -151,3 +151,50 @@ describe('MCP server', () => {
     expect(text(r)).toMatch(/nope is not a known rule/);
   });
 });
+
+describe('get_rulebook with on-chain reads', () => {
+  it('reports a match when the DB rules hash to the signed on-chain value, and a mismatch otherwise', async () => {
+    const { getRulebookTool } = await import('../src/mcp/tools.js');
+    const { rulebookHash, ruleSchema } = await import('@oasis/shared');
+    const rows = await handle.db.select().from(rules);
+    const acceptedHash = rulebookHash(
+      rows
+        .filter((r) => r.wallet === DEMO && r.status === 'ACCEPTED')
+        .map((r) => ruleSchema.parse(r.rule)),
+    );
+    const onchain = (hash: string) => ({
+      pda: 'x',
+      authority: DEMO,
+      version: 3,
+      rules_hash: hash,
+      rule_count: 1,
+      updated_at: 1,
+    });
+    const base = {
+      db: handle.db,
+      cg: {} as never,
+      config: parseConfig({ COINGECKO_API_KEY: 'test' }),
+    };
+    const ok = await getRulebookTool(
+      { ...base, chain: { readRulebook: async () => onchain(acceptedHash) } },
+      DEMO,
+    );
+    expect(ok.json).toMatchObject({
+      hash_match: true,
+      onchain_version: 3,
+      source: 'chain+database',
+    });
+    const bad = await getRulebookTool(
+      { ...base, chain: { readRulebook: async () => onchain('0'.repeat(64)) } },
+      DEMO,
+    );
+    expect(bad.json).toMatchObject({ hash_match: false });
+    expect(bad.text).toMatch(/MISMATCH/);
+    const none = await getRulebookTool(
+      { ...base, chain: { readRulebook: async () => null } },
+      DEMO,
+    );
+    expect(none.json).toMatchObject({ hash_match: null, onchain: null });
+    expect(none.text).toMatch(/No rulebook signed on-chain yet/);
+  });
+});

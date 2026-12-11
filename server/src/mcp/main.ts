@@ -11,7 +11,9 @@ import { fileURLToPath } from 'node:url';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import { isInitializeRequest } from '@modelcontextprotocol/sdk/types.js';
+import { Keypair, PublicKey } from '@solana/web3.js';
 import { createLlm } from '../agents/llm.js';
+import { OasisChain, PROGRAM_ID, loadKeypair } from '../chain/client.js';
 import { createCoinGeckoClient } from '../coingecko/index.js';
 import { loadConfig } from '../config.js';
 import { openDb } from '../db/index.js';
@@ -32,6 +34,22 @@ try {
     error: (e as Error).message,
   });
 }
+let chain: OasisDeps['chain'];
+if (config.OASIS_PROGRAM_ID) {
+  if (config.OASIS_PROGRAM_ID !== PROGRAM_ID.toBase58()) {
+    log.warn('OASIS_PROGRAM_ID does not match the bundled IDL; on-chain reads disabled', {
+      env: config.OASIS_PROGRAM_ID,
+      idl: PROGRAM_ID.toBase58(),
+    });
+  } else {
+    // Reads need no signer; the agent key is used only when present (commit/settle in phase 8).
+    const signer = config.AGENT_KEYPAIR_PATH
+      ? loadKeypair(config.AGENT_KEYPAIR_PATH)
+      : Keypair.generate();
+    const oc = new OasisChain(config.SOLANA_RPC_URL, signer);
+    chain = { readRulebook: (wallet) => oc.readRulebook(new PublicKey(wallet)) };
+  }
+}
 const deps: OasisDeps = {
   db,
   cg: createCoinGeckoClient(config, cacheDir),
@@ -39,6 +57,7 @@ const deps: OasisDeps = {
   llm,
   log,
   checkpoint,
+  chain,
 };
 
 const shutdown = async () => {
