@@ -488,3 +488,22 @@ Differences from CLAUDE.md found at Day 0:
 - Acceptance (a wallet signs a rule change on devnet, seen in `get_rulebook` and on the record
   page) needs a wallet the user controls that has proposed rules, signed in a browser wallet. The
   demo wallet is public and not the user's, so it cannot sign its own rulebook. Pending the user.
+
+## Phase 11: deploy (2026-12-11)
+
+- Postgres runs on Railway (same project as the server) instead of Supabase, as TODO.md says.
+  One account, private networking, no extra secret to manage. The server only needs
+  `DATABASE_URL`, so moving to Supabase later is a variable change.
+- Web app: second Railway service `oasis-web` built from `Dockerfile.web` (Next.js standalone,
+  `outputFileTracingRoot` at the monorepo root). Only `NEXT_PUBLIC_*` values are baked in at build
+  time. The server's `WEB_ORIGIN` and `PUBLIC_BASE_URL` point at it, so signing links work.
+- `/health` returns 200 only when the database, CoinGecko `/ping` and the Solana RPC all answer;
+  otherwise 503 with a short reason stripped of URLs and key-like strings. Cached 30 seconds so
+  probes do not spend CoinGecko calls.
+- Hosted database loaded by calling `analyze_wallet` for the demo wallet through the hosted MCP
+  URL: 113 swaps, 28 closed positions, 3 proposed rules, the same numbers as locally.
+- Fresh clone (`git clone`, `pnpm install`, `.env` filled per README, `pnpm build`, `pnpm test`,
+  server start): builds, 161 tests pass, `/health` ok, MCP lists all 5 tools.
+- "Works from Claude and Cursor": checked with the official MCP SDK client over Streamable HTTP
+  against the hosted URL. Adding it to the user's own Claude and Cursor configs is left to the
+  user (config change on their machine); the README has the exact snippets.
