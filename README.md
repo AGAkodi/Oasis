@@ -45,9 +45,16 @@ verdicts are Oasis's own analysis, not CoinGecko data or financial advice.
 
 ## Screenshots
 
+| `analyze_wallet` on the public demo wallet | `check_trade` blocked by a signed rule |
+| --- | --- |
+| ![analyze_wallet output](docs/screenshots/analyze-wallet.png) | ![check_trade BLOCK output](docs/screenshots/check-trade-block.png) |
+
 | Signing a rulebook change | Track record with committed and settled verdicts |
 | --- | --- |
 | ![Signing page](docs/screenshots/signing-page.png) | ![Track record](docs/screenshots/track-record.png) |
+
+The two tool screenshots are the real text output of the hosted MCP server on 12 Dec 2026, rendered
+as a transcript card (inputs shown above each output), not a screenshot of a chat client.
 
 The track record screenshot was taken on 12 Dec 2026 from the live site for a devnet wallet that
 signed one starter rule. All five verdicts (seq 0 to 4) are committed and settled on devnet and

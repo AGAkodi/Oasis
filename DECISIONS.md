@@ -592,3 +592,14 @@ Differences from CLAUDE.md found at Day 0:
   (the chat models this key can use; checked with Groq's /models on 2026-12-12). Grades and
   verdicts now store the model that answered (comma-separated when a fallback stood in), not the
   configured one. `reasoning_effort` is sent only to gpt-oss models, since qwen does not take it.
+- 2026-12-12: with the fallback models, the hosted demo wallet finished grading: 29 of 29 closed
+  positions graded (23 reused, 6 new, 0 failures). Phase 4 acceptance is now met on the hosted
+  server. Follow the Judge: 1 GOOD_ENTRY taken, $0.66 (n = 1).
+- 2026-12-12: hosted `check_trade` on a pool 0.01 h old (SAM, `C7hK…6RPT`) for `2ATN…` returned
+  BLOCK from the signed rule with no model call, verdict #6. Two screenshots added in
+  `docs/screenshots/` (`analyze-wallet.png`, `check-trade-block.png`): the real text output of the
+  hosted MCP server rendered as a transcript card, labelled as such in the README, since a chat
+  client screenshot was not available from this environment.
+- 2026-12-12 sweep: added `LICENSE` (MIT, as `package.json` already declared) and an explicit
+  `.keys/` ignore. Every tracked file is part of the project (the example JSONs back TODO phases 4
+  and 8; `capture-check.ts` produced the check fixtures). Local scratch files were removed.

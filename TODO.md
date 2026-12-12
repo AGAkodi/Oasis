@@ -118,7 +118,7 @@ Acceptance: every closed position of the demo wallet has an entry snapshot. Null
 - [x] Run grading on the demo wallet. Save 3 example grades to `docs/examples/` for the README.
 
 Acceptance: every closed position has a grade. No grade contains an unvalidated number. The count of `partially_grounded` grades is reported.
-(Status 2026-12-12: partly met. Grading runs and is validated, but on Groq's free tier only about 7 positions fit per day, so the demo wallet is graded in daily batches and not every position has a grade yet. Ungraded positions are shown as "not graded" and Follow the Judge counts them as skipped. See DECISIONS.md.)
+(Met 2026-12-12 on the hosted server: all 29 closed positions of the demo wallet are graded, after the daily-limit fallback models were added. See DECISIONS.md.)
 
 ## Phase 5: Patterns, rules, backtests, scoreboard
 
