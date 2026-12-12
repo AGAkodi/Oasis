@@ -47,8 +47,11 @@ verdicts are Oasis's own analysis, not CoinGecko data or financial advice.
 | --- | --- |
 | ![Signing page](docs/screenshots/signing-page.png) | ![Track record](docs/screenshots/track-record.png) |
 
-The track record screenshot was taken from a local run of the same code. Its five verdicts are
-committed on devnet (seq 0 to 4) and can be checked on Explorer.
+The track record screenshot was taken on 12 Dec 2026 from the live site for a devnet wallet that
+signed one starter rule. All five verdicts (seq 0 to 4) are committed and settled on devnet and
+can be checked on Explorer. Verdict 0 is the signed rule blocking a buy in a pool under 6 hours
+old; verdicts 1 to 4 are fallback CAUTIONs because the Judge model's daily quota was used up.
+The scoreboard is empty because this wallet has no swap history. n = 5 is a small sample.
 
 ## Use it from an MCP client
 
