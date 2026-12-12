@@ -153,7 +153,8 @@ describe('gradePosition (in-memory PGlite, scripted model)', () => {
     expect(res.partially_grounded).toBe(false);
     const [g] = await h.db.select().from(grades);
     expect(g!.prompt_version).toBe(PROMPT_VERSION_TAG);
-    expect(g!.model).toBe('debate=m-debate;judge=m-judge');
+    // The stored model is the one that answered (the scripted provider), not the one configured.
+    expect(g!.model).toBe('debate=scripted-model;judge=scripted-model');
     const bear = g!.bear as { claims: { text: string }[]; grounding: { attempts: number } };
     expect(bear.grounding.attempts).toBe(2); // first answer had an invented number
     expect(bear.claims[0]!.text).toBe('You have done this 3 times and lost on 2.');

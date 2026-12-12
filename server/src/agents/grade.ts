@@ -249,7 +249,7 @@ export async function gradePosition(
       bear: pack(debate.bear),
       judge: pack(debate.judge),
       partially_grounded: debate.partially_grounded,
-      model: `debate=${models.debate};judge=${models.judge}`,
+      model: `debate=${debate.models.debate};judge=${debate.models.judge}`,
       prompt_version: PROMPT_VERSION_TAG,
       created_at: now,
     })

@@ -84,7 +84,10 @@ export class GroqProvider implements LlmProvider {
             messages: msgs,
             temperature,
             max_completion_tokens: opts.maxTokens ?? DEFAULT_MAX_TOKENS,
-            ...(this.reasoningEffort ? { reasoning_effort: this.reasoningEffort } : {}),
+            // reasoning_effort low/medium/high is a gpt-oss setting; other models do not take it.
+            ...(this.reasoningEffort && opts.model.includes('gpt-oss')
+              ? { reasoning_effort: this.reasoningEffort }
+              : {}),
             response_format: { type: 'json_object' },
           }),
         });
@@ -96,7 +99,8 @@ export class GroqProvider implements LlmProvider {
           );
         }
         if (res.status === 429 && isDailyLimit(text)) {
-          throw new LlmError(
+          throw new DailyLimitError(
+            opts.model,
             `Groq daily token limit reached for ${opts.model}; try again later or use a higher tier: ${text.slice(0, 200)}`,
           );
         }
@@ -144,6 +148,8 @@ export class GroqProvider implements LlmProvider {
         return { data: parsed.data, raw, model: body.model ?? opts.model };
       } catch (e) {
         lastErr = e;
+        // A spent daily budget will not come back within this call.
+        if (e instanceof DailyLimitError) throw e;
         // A dropped connection or timeout says nothing about the request: back off and resend
         // without using up the attempt, a bounded number of times.
         if (isNetworkError(e) && netRetries < MAX_NET_RETRIES) {
@@ -185,6 +191,63 @@ export class GroqProvider implements LlmProvider {
 /** Provider error bodies can carry account identifiers; never pass them on. */
 export function redactIds(text: string): string {
   return text.replace(/\borg_[A-Za-z0-9]+/g, 'org_[redacted]');
+}
+
+/** The model's tokens-per-day (or requests-per-day) budget is spent. */
+export class DailyLimitError extends LlmError {
+  override name = 'DailyLimitError';
+  constructor(
+    readonly model: string,
+    message: string,
+  ) {
+    super(message);
+  }
+}
+
+/**
+ * On a free tier each model has its own daily token budget. When the asked model's budget is spent,
+ * try the next model in `fallbacks` (from LLM_MODEL_FALLBACKS). The model that answered is returned
+ * in `Completion.model`, so stored grades name it. A spent model is skipped for `cooldownMs`.
+ */
+export class FallbackProvider implements LlmProvider {
+  readonly name: string;
+  private readonly spentUntil = new Map<string, number>();
+  constructor(
+    private readonly inner: LlmProvider,
+    private readonly fallbacks: string[],
+    private readonly log: Logger = silentLogger,
+    private readonly now: () => number = Date.now,
+    private readonly cooldownMs = 60 * 60 * 1000,
+  ) {
+    this.name = inner.name;
+  }
+
+  async complete<S extends z.ZodType>(
+    messages: ChatMessage[],
+    schema: S,
+    opts: CompleteOptions,
+  ): Promise<Completion<z.infer<S>>> {
+    const order = [opts.model, ...this.fallbacks.filter((m) => m !== opts.model)];
+    let last: DailyLimitError | null = null;
+    for (const model of order) {
+      if ((this.spentUntil.get(model) ?? 0) > this.now()) continue;
+      try {
+        return await this.inner.complete(messages, schema, { ...opts, model });
+      } catch (e) {
+        if (!(e instanceof DailyLimitError)) throw e;
+        last = e;
+        this.spentUntil.set(model, this.now() + this.cooldownMs);
+        this.log.warn('llm daily limit, trying next model', { model });
+      }
+    }
+    throw (
+      last ??
+      new DailyLimitError(
+        opts.model,
+        `Groq daily token limit reached for ${order.join(', ')}; try again later or use a higher tier`,
+      )
+    );
+  }
 }
 
 class OutputError extends LlmError {
@@ -247,15 +310,20 @@ export interface AgentModels {
 export function createLlm(config: Config, log?: Logger): { llm: LlmProvider; models: AgentModels } {
   if (config.LLM_PROVIDER !== 'groq')
     throw new LlmError(`Unsupported LLM_PROVIDER ${config.LLM_PROVIDER}`);
+  const groq = new GroqProvider(
+    requireKey(config, 'GROQ_API_KEY'),
+    fetch,
+    log,
+    undefined,
+    undefined,
+    config.LLM_REASONING_EFFORT,
+  );
+  const fallbacks = (config.LLM_MODEL_FALLBACKS ?? '')
+    .split(',')
+    .map((m) => m.trim())
+    .filter(Boolean);
   return {
-    llm: new GroqProvider(
-      requireKey(config, 'GROQ_API_KEY'),
-      fetch,
-      log,
-      undefined,
-      undefined,
-      config.LLM_REASONING_EFFORT,
-    ),
+    llm: fallbacks.length ? new FallbackProvider(groq, fallbacks, log) : groq,
     models: {
       debate: requireKey(config, 'LLM_MODEL_DEBATE'),
       judge: requireKey(config, 'LLM_MODEL_JUDGE'),

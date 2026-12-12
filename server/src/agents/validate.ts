@@ -114,6 +114,40 @@ function evidenceDateStrings(item: EvidenceItem): string[] {
 export const BANNED_WORDS =
   /\b(guarantee[ds]?|predict(?:s|ed|ion|ions|able)?|edge|advice|advise[ds]?|recommend(?:s|ed|ation|ations)?)\b/i;
 
+/**
+ * Words that describe a strong price move. Numbers alone are not enough: "the token surged" next to a
+ * cited +0.3% return is still a false claim. A claim that uses one must cite a price return
+ * (`ret_*` evidence, in percent) that moved at least MOVE_WORD_MIN_PCT in that direction.
+ */
+export const UP_MOVE_WORDS =
+  /\b(surg(?:e|es|ed|ing)|soar(?:s|ed|ing)?|spik(?:e|es|ed|ing)|pump(?:s|ed|ing)?|skyrocket(?:s|ed|ing)?|rall(?:y|ies|ied|ying)|moon(?:s|ed|ing)?|explod(?:e|es|ed|ing)|rocket(?:s|ed|ing)?)\b/i;
+export const DOWN_MOVE_WORDS =
+  /\b(crash(?:es|ed|ing)?|plung(?:e|es|ed|ing)|dump(?:s|ed|ing)?|collaps(?:e|es|ed|ing)|tank(?:s|ed|ing)?|plummet(?:s|ed|ing)?|nosediv(?:e|es|ed|ing))\b/i;
+/** Same as the 10% edge of the fixed `ret_1h_prior` bands. */
+export const MOVE_WORD_MIN_PCT = 10;
+
+function moveWordErrors(text: string, cited: EvidenceItem[], label: string): string[] {
+  const returns = cited
+    .filter((c) => c.field.startsWith('ret_') && typeof c.value === 'number')
+    .map((c) => c.value as number);
+  const errors: string[] = [];
+  const check = (re: RegExp, ok: (r: number) => boolean, dir: string) => {
+    const m = re.exec(text);
+    if (!m) return;
+    if (!returns.length)
+      errors.push(
+        `${label}: "${m[0]}" describes a price move but cites no price return; cite one or describe it with its number`,
+      );
+    else if (!returns.some(ok))
+      errors.push(
+        `${label}: "${m[0]}" needs a cited return ${dir} ${MOVE_WORD_MIN_PCT}%; the cited returns are ${returns.map((r) => `${r.toFixed(2)}%`).join(', ')}`,
+      );
+  };
+  check(UP_MOVE_WORDS, (r) => r >= MOVE_WORD_MIN_PCT, 'of at least +');
+  check(DOWN_MOVE_WORDS, (r) => r <= -MOVE_WORD_MIN_PCT, 'of at most -');
+  return errors;
+}
+
 /** Errors for one piece of text against the evidence ids it may draw on. */
 export function checkText(
   text: string,
@@ -130,6 +164,7 @@ export function checkText(
     if (item) cited.push(item);
     else errors.push(`${label}: unknown evidence id ${id}`);
   }
+  errors.push(...moveWordErrors(text, cited, label));
   const allowed = cited.flatMap(evidenceNumbers);
   for (const n of extractNumbers(text)) {
     if (!allowed.some((v) => numberMatches(n.value, v))) {

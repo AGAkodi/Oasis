@@ -182,3 +182,49 @@ describe('band edges', () => {
     expect(checkText('under 6', ['e2'], other, 'c')).toHaveLength(1);
   });
 });
+
+describe('price move words', () => {
+  // e1 ret_1h_prior +22.28%, e5 ret_24h_prior -52.04%; a flat return added for the false case.
+  const flat = new Map(ev);
+  flat.set('e9', { id: 'e9', field: 'ret_1h_prior', value: 0.3, as_of: 1796706000 });
+
+  it('rejects "surged" when the cited return barely moved (the verdict #5 case)', () => {
+    const errs = checkText(
+      'The token had already surged sharply in the hour before.',
+      ['e9'],
+      flat,
+      'claim 1',
+    );
+    expect(errs).toHaveLength(1);
+    expect(errs[0]).toMatch(
+      /"surged" needs a cited return of at least \+ 10%; the cited returns are 0.30%/,
+    );
+  });
+
+  it('rejects a move word with no cited return', () => {
+    expect(checkText('Price spiked before entry.', ['e2'], ev, 'claim 1')[0]).toMatch(
+      /cites no price return/,
+    );
+  });
+
+  it('accepts move words that the cited return supports, in the right direction', () => {
+    expect(
+      checkText('The token surged 22% in the hour before entry.', ['e1'], ev, 'claim 1'),
+    ).toEqual([]);
+    expect(checkText('It crashed 52% over the prior day.', ['e5'], ev, 'claim 1')).toEqual([]);
+    expect(checkText('It crashed in the hour before entry.', ['e1'], ev, 'claim 1')[0]).toMatch(
+      /needs a cited return of at most - 10%/,
+    );
+  });
+
+  it('does not treat pump.fun style names or pool dexes as move words', () => {
+    expect(
+      checkText(
+        'Pool on pumpswap, token h649hRTwuLGWh68BzEq8EZqburVdLoiX8ckRcV3pump.',
+        [],
+        ev,
+        'claim 1',
+      ),
+    ).toEqual([]);
+  });
+});

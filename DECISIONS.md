@@ -579,3 +579,16 @@ Differences from CLAUDE.md found at Day 0:
 - Hosted check on 2026-12-12 after the Groq quota reset: `check_trade` JUP BUY for `2ATN…` was
   decided by the Judge (PROCEED, 68%) and committed as verdict #5, the first Judge-decided
   hosted verdict.
+- Grounding: a claim that uses a strong price-move word ("surged", "spiked", "crashed", "dumped"
+  and similar) must cite a `ret_*` return of at least +10% (up words) or at most -10% (down
+  words), the 10% edge of the fixed `ret_1h_prior` bands. Otherwise it fails like an ungrounded
+  number (one retry, then dropped). Prompted by hosted verdict #5, where Bear wrote "surged
+  sharply" next to a +0.30% hourly return. The prompts are unchanged, so the prompt version stays
+  v1; the change is in code only.
+- Daily-limit fallback models: `LLM_MODEL_FALLBACKS` (comma-separated, optional). When a model's
+  daily token budget is spent, the same request goes to the next listed model, and the spent
+  model is skipped for an hour. On Groq's free tier each model has its own daily budget, so this
+  raises daily grading capacity. Hosted value: `qwen/qwen3.8-27b,openai/gpt-oss-120b,openai/gpt-oss-20b`
+  (the chat models this key can use; checked with Groq's /models on 2026-12-12). Grades and
+  verdicts now store the model that answered (comma-separated when a fallback stood in), not the
+  configured one. `reasoning_effort` is sent only to gpt-oss models, since qwen does not take it.

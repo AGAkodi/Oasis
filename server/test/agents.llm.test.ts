@@ -171,3 +171,76 @@ describe('Groq error hygiene', () => {
     );
   });
 });
+
+describe('daily-limit fallback models', () => {
+  const daily = (model: string) =>
+    reply(
+      `{"error":{"message":"Rate limit reached for model \`${model}\` on tokens per day (TPD): Limit 200000, Used 199900, Requested 3000."}}`,
+      429,
+    );
+
+  it('moves to the next model when the asked model is spent, and names the model that answered', async () => {
+    const { FallbackProvider } = await import('../src/agents/llm.js');
+    const asked: string[] = [];
+    const groq = new GroqProvider('k', (async (_u: unknown, init?: RequestInit) => {
+      const model = String(JSON.parse(String(init?.body)).model);
+      asked.push(model);
+      return model === 'a'
+        ? daily('a')
+        : new Response(
+            JSON.stringify({ choices: [{ message: { content: '{"ok":true}' } }], model }),
+          );
+    }) as unknown as typeof fetch);
+    let t = 0;
+    const p = new FallbackProvider(groq, ['b', 'c'], silentLogger, () => t);
+    const r = await p.complete([], schema, { model: 'a' });
+    expect(r.model).toBe('b');
+    expect(asked).toEqual(['a', 'b']);
+    // The spent model is skipped during its cool-down, then tried again.
+    await p.complete([], schema, { model: 'a' });
+    expect(asked).toEqual(['a', 'b', 'b']);
+    t = 2 * 60 * 60 * 1000;
+    await p.complete([], schema, { model: 'a' });
+    expect(asked).toEqual(['a', 'b', 'b', 'a', 'b']);
+  });
+
+  it('fails with the daily-limit message when every model is spent', async () => {
+    const { FallbackProvider } = await import('../src/agents/llm.js');
+    const groq = new GroqProvider('k', (async (_u: unknown, init?: RequestInit) =>
+      daily(String(JSON.parse(String(init?.body)).model))) as unknown as typeof fetch);
+    const p = new FallbackProvider(groq, ['b'], silentLogger);
+    await expect(p.complete([], schema, { model: 'a' })).rejects.toThrow(/daily token limit/);
+  });
+
+  it('does not fall back on other errors', async () => {
+    const { FallbackProvider } = await import('../src/agents/llm.js');
+    const asked: string[] = [];
+    const groq = new GroqProvider('k', (async (_u: unknown, init?: RequestInit) => {
+      asked.push(String(JSON.parse(String(init?.body)).model));
+      return reply('bad request', 400);
+    }) as unknown as typeof fetch);
+    await expect(
+      new FallbackProvider(groq, ['b']).complete([], schema, { model: 'a' }),
+    ).rejects.toThrow(/400/);
+    expect(asked.every((m) => m === 'a')).toBe(true);
+  });
+
+  it('sends reasoning_effort to gpt-oss models only', async () => {
+    const bodies: Record<string, unknown>[] = [];
+    const groq = new GroqProvider(
+      'k',
+      (async (_u: unknown, init?: RequestInit) => {
+        bodies.push(JSON.parse(String(init?.body)));
+        return reply('{"ok":true}');
+      }) as unknown as typeof fetch,
+      silentLogger,
+      undefined,
+      undefined,
+      'low',
+    );
+    await groq.complete([], schema, { model: 'openai/gpt-oss-20b' });
+    await groq.complete([], schema, { model: 'qwen/qwen3.8-27b' });
+    expect(bodies[0]?.reasoning_effort).toBe('low');
+    expect(bodies[1]?.reasoning_effort).toBeUndefined();
+  });
+});

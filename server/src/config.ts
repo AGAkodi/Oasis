@@ -20,6 +20,8 @@ export const configSchema = z.object({
   GROQ_API_KEY: optionalString,
   LLM_MODEL_DEBATE: optionalString,
   LLM_MODEL_JUDGE: optionalString,
+  /** Comma-separated models tried in order when a model's daily token budget is spent. */
+  LLM_MODEL_FALLBACKS: optionalString,
   /** Optional Groq reasoning_effort for reasoning models (e.g. gpt-oss). Lower uses fewer tokens. */
   LLM_REASONING_EFFORT: z.preprocess(
     emptyToUndefined,

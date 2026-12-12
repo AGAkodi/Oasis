@@ -35,6 +35,7 @@ export interface DebateResult {
   bear: Grounded<AgentOutput>;
   judge: Grounded<JudgeOutput>;
   partially_grounded: boolean;
+  /** Models that answered, comma-separated when a fallback stood in. */
   models: AgentModels;
 }
 
@@ -53,6 +54,8 @@ export async function runDebate(
   input: DebateInput,
 ): Promise<DebateResult> {
   const allIds = [...input.evidence.keys()];
+  // Models that actually answered (a fallback may stand in when a daily budget is spent).
+  const used = { debate: new Set<string>(), judge: new Set<string>() };
   // Compact JSON: free-tier token-per-minute limits are tight.
   const userJson = JSON.stringify(input.payload);
 
@@ -72,6 +75,7 @@ export async function runDebate(
         messages.push({ role: 'assistant', content: last }, { role: 'user', content: feedback });
       }
       const res = await llm.complete(messages, schema, { model, temperature: AGENT_TEMPERATURE });
+      used[role === 'judge' ? 'judge' : 'debate'].add(res.model);
       last = res.raw;
       return res.data;
     };
@@ -126,6 +130,9 @@ export async function runDebate(
     judge,
     partially_grounded:
       bull.partially_grounded || bear.partially_grounded || judge.partially_grounded,
-    models,
+    models: {
+      debate: [...used.debate].join(',') || models.debate,
+      judge: [...used.judge].join(',') || models.judge,
+    },
   };
 }
