@@ -565,3 +565,17 @@ Differences from CLAUDE.md found at Day 0:
   #0 (`docs/examples/check_trade_block.json`). Phantom's scam warning on the user's main wallet was
   the scanner not knowing a new program and domain; a simulation of the same transaction succeeded.
   The user signed from a fresh devnet-only account instead.
+
+## Pre-submission audit (2026-12-12)
+
+- The phase 4 "Run grading" box was ticked on 2026-12-11 when the three example grades were saved,
+  although the 2026-12-11 entry above says it would stay unticked until every position is graded.
+  The box is left ticked (grading runs and is validated) and the phase 4 acceptance line in
+  TODO.md now says it is only partly met: the free Groq tier grades about 7 positions a day.
+- The landing page's "Track record" links now open the devnet wallet `2ATN…Lq8M`, whose signed
+  rule and settled verdicts the landing showcase shows. The public demo wallet has no pre-trade
+  checks on the hosted server, so its page showed "No checks yet". Both are linked in the README.
+- Tool text says "1 rule", not "1 rules".
+- Hosted check on 2026-12-12 after the Groq quota reset: `check_trade` JUP BUY for `2ATN…` was
+  decided by the Judge (PROCEED, 68%) and committed as verdict #5, the first Judge-decided
+  hosted verdict.

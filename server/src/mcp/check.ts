@@ -111,7 +111,7 @@ async function signedRules(deps: OasisDeps, wallet: string) {
           'The accepted rules in the Oasis database do not hash to the signed on-chain rulebook; no rules applied.';
       } else {
         status = 'verified';
-        note = `Signed rulebook v${onchain.version} (${accepted.length} rules) verified by hash.`;
+        note = `Signed rulebook v${onchain.version} (${accepted.length} ${accepted.length === 1 ? 'rule' : 'rules'}) verified by hash.`;
       }
     } catch (e) {
       status = 'chain_unavailable';

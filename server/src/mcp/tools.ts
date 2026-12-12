@@ -387,7 +387,7 @@ export async function getRulebookTool(deps: OasisDeps, wallet: string): Promise<
     try {
       onchain = await deps.chain.readRulebook(wallet);
       chainNote = onchain
-        ? `On-chain rulebook v${onchain.version} (${onchain.rule_count} rules) at ${pda} on Solana devnet.`
+        ? `On-chain rulebook v${onchain.version} (${onchain.rule_count} ${onchain.rule_count === 1 ? 'rule' : 'rules'}) at ${pda} on Solana devnet.`
         : 'No rulebook signed on-chain yet for this wallet.';
     } catch (e) {
       chainNote = `Could not read the on-chain rulebook: ${(e as Error).message}`;

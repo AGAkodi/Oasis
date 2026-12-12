@@ -3,7 +3,8 @@ import { ConnectMcp } from './connect-mcp';
 import { WalletLookup } from './wallet-lookup';
 import { SERVER_URL, explorerTx } from '@/lib/env';
 
-const DEMO_WALLET = 'CrasLJ9ywroFd2RN32qC4b2rdCu2tX5CSyBEFnuGSabJ';
+// The devnet wallet whose signed rule and verdicts the showcase below shows
+const RECORD_WALLET = '2ATNJdEuoGH2PSsBjVJUUNAZmeMBfi3ZQG8cMvJtLq8M';
 const MCP_URL = `${SERVER_URL}/mcp`;
 // A real verdict, committed on Solana devnet on 11 Dec 2026 (docs/examples/check_trade_block.json).
 const BLOCK_TX =
@@ -36,7 +37,7 @@ export default function Home() {
         <div className="lp-links">
           <a href="#how">How it works</a>
           <a href="#connect">Connect</a>
-          <Link href={`/record/${DEMO_WALLET}`}>Track record</Link>
+          <Link href={`/record/${RECORD_WALLET}`}>Track record</Link>
           <a href="https://github.com/AGAkodi/Oasis" target="_blank" rel="noopener noreferrer">
             GitHub
           </a>
@@ -65,7 +66,7 @@ export default function Home() {
             <a href="#connect" className="lp-btn">
               Connect the MCP
             </a>
-            <Link href={`/record/${DEMO_WALLET}`} className="lp-btn-ghost">
+            <Link href={`/record/${RECORD_WALLET}`} className="lp-btn-ghost">
               See a track record
             </Link>
           </div>

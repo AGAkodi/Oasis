@@ -23,7 +23,9 @@ Built for the CoinGecko x Superteam **Long Tail** hackathon, Trading & Financial
 | --- | --- |
 | MCP (Streamable HTTP) | `https://oasis-server-production-9e6978f5.up.railway.app/mcp` |
 | Web app (signing, track record) | https://oasis-web-production-4cad5e8b.up.railway.app |
-| Demo wallet track record | https://oasis-web-production-4cad5e8b.up.railway.app/record/CrasLJ9ywroFd2RN32qC4b2rdCu2tX5CSyBEFnuGSabJ |
+| Demo wallet (public, analysis and patterns) | https://oasis-web-production-4cad5e8b.up.railway.app/record/CrasLJ9ywroFd2RN32qC4b2rdCu2tX5CSyBEFnuGSabJ |
+| Signed rule and settled verdicts (devnet wallet) | https://oasis-web-production-4cad5e8b.up.railway.app/record/2ATNJdEuoGH2PSsBjVJUUNAZmeMBfi3ZQG8cMvJtLq8M |
+| Example outputs | [`docs/examples/`](docs/examples): `analyze_wallet`, grades, a `check_trade` BLOCK by a signed rule, `get_track_record` |
 | Health | https://oasis-server-production-9e6978f5.up.railway.app/health |
 | Solana program (devnet) | [`57tFa9JdWYhGuWK2SeoibAa5nasEfq45oa1yT2G3WWLi`](https://explorer.solana.com/address/57tFa9JdWYhGuWK2SeoibAa5nasEfq45oa1yT2G3WWLi?cluster=devnet) |
 | Demo video | _to be added_ |
