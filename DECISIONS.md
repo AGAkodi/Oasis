@@ -616,3 +616,6 @@ Differences from CLAUDE.md found at Day 0:
   earlier phase 4 and phase 9 acceptance outputs referenced above stay in git history
   (commit 2865770 and before). The track record screenshot was retaken with all seven verdicts.
   The demo video project and its script live outside the repo (`video/`, ignored).
+- 2026-12-13: demo video published (https://youtu.be/Q5zLHrRE4k8, 1:58) and linked in the README.
+  `TODO.md` was taken out of the repository at the user's request and is kept locally (ignored);
+  earlier references to it here describe the plan as it stood, and it remains in git history.

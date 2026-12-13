@@ -37,3 +37,6 @@ server/.data/
 
 # Demo video project (media, renders)
 video/
+
+# Planning file, kept local only
+TODO.md

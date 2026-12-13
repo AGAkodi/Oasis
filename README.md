@@ -35,7 +35,7 @@ Built for the CoinGecko x Superteam **Long Tail** hackathon, Trading & Financial
 | Example outputs | [`docs/examples/`](docs/examples): `analyze_wallet`, grades, a `check_trade` BLOCK by a signed rule, `get_track_record` |
 | Health | https://oasis-server-production-9e6978f5.up.railway.app/health |
 | Solana program (devnet) | [`57tFa9JdWYhGuWK2SeoibAa5nasEfq45oa1yT2G3WWLi`](https://explorer.solana.com/address/57tFa9JdWYhGuWK2SeoibAa5nasEfq45oa1yT2G3WWLi?cluster=devnet) |
-| Demo video | _to be added_ |
+| Demo video (1:58) | https://youtu.be/Q5zLHrRE4k8 |
 
 ## The five MCP tools
 
