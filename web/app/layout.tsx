@@ -5,6 +5,7 @@ import { Geist, Geist_Mono } from 'next/font/google';
 import { Providers } from './providers';
 import './globals.css';
 import { Logo } from './logo';
+import { SiteFooter } from './site-footer';
 
 // Absolute base for icon and link-preview URLs: the deployed domain, else local dev.
 const SITE_URL = process.env.RAILWAY_PUBLIC_DOMAIN
@@ -33,21 +34,13 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             <Link href="/" className="brand" aria-label="Oasis home">
               <Logo height={36} />
             </Link>
-            <span className="net">Solana devnet</span>
+            <nav className="top-nav">
+              <Link href="/docs">Docs</Link>
+              <span className="net">Solana devnet</span>
+            </nav>
           </header>
           <main>{children}</main>
-          <footer>
-            <p>
-              Data by{' '}
-              <a href="https://www.coingecko.com" target="_blank" rel="noopener noreferrer">
-                CoinGecko
-              </a>
-            </p>
-            <p>
-              Scores, rules and verdicts are Oasis’s own analysis, not CoinGecko data or financial
-              advice.
-            </p>
-          </footer>
+          <SiteFooter />
         </Providers>
       </body>
     </html>

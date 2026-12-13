@@ -38,6 +38,9 @@ export default function Home() {
           <a href="#how">How it works</a>
           <a href="#connect">Connect</a>
           <Link href={`/record/${RECORD_WALLET}`}>Track record</Link>
+          <Link href="/docs" className="lp-docs">
+            Docs
+          </Link>
           <a href="https://github.com/AGAkodi/Oasis" target="_blank" rel="noopener noreferrer">
             GitHub
           </a>

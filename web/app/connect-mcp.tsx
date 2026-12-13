@@ -37,7 +37,7 @@ function clients(url: string): Client[] {
   ];
 }
 
-function CopyButton({ text }: { text: string }) {
+export function CopyButton({ text }: { text: string }) {
   const [done, setDone] = useState(false);
   return (
     <button
