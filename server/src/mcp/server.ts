@@ -12,6 +12,7 @@ import {
   type OasisDeps,
   type ToolResult,
 } from './tools.js';
+import { ICON_DATA_URI } from '../api/brand.js';
 
 export const SERVER_NAME = 'oasis';
 export const SERVER_VERSION = '0.1.0';
@@ -50,7 +51,12 @@ function fail(e: unknown): CallToolResult {
 
 export function createOasisServer(deps: OasisDeps): McpServer {
   const server = new McpServer(
-    { name: SERVER_NAME, version: SERVER_VERSION },
+    {
+      name: SERVER_NAME,
+      title: 'Oasis',
+      version: SERVER_VERSION,
+      icons: [{ src: ICON_DATA_URI, mimeType: 'image/svg+xml', sizes: ['any'] }],
+    },
     { instructions: INSTRUCTIONS },
   );
 

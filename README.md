@@ -1,3 +1,10 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/brand/oasis-logo-light.svg">
+    <img src="docs/brand/oasis-logo.svg" alt="Oasis" height="120">
+  </picture>
+</p>
+
 # Oasis
 
 **An MCP server that finds a Solana trader's losing patterns, turns them into rules the trader

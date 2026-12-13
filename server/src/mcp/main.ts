@@ -24,6 +24,7 @@ import { openDb } from '../db/index.js';
 import { createLogger } from '../log.js';
 import { createOasisServer } from './server.js';
 import type { OasisDeps } from './tools.js';
+import { FAVICON_ICO_BASE64, ICON_SVG } from '../api/brand.js';
 
 const log = createLogger({ component: 'mcp' });
 const config = loadConfig();
@@ -127,6 +128,17 @@ if (!args.includes('--http')) {
 
   createServer(async (req, res) => {
     const url = new URL(req.url ?? '/', 'http://localhost');
+    if (url.pathname === '/favicon.ico' || url.pathname === '/icon.svg') {
+      // The Oasis icon, so clients that show a server's site icon (MCP connectors) find it.
+      const ico = url.pathname === '/favicon.ico';
+      res
+        .writeHead(200, {
+          'content-type': ico ? 'image/x-icon' : 'image/svg+xml',
+          'cache-control': 'public, max-age=86400',
+        })
+        .end(ico ? Buffer.from(FAVICON_ICO_BASE64, 'base64') : ICON_SVG);
+      return;
+    }
     if (url.pathname === '/health') {
       const h = await health();
       res

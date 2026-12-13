@@ -52,6 +52,15 @@ const text = (r: Awaited<ReturnType<Client['callTool']>>) =>
   (r.content as { type: string; text: string }[]).map((c) => c.text).join('\n');
 
 describe('MCP server', () => {
+  it('advertises its title and the Oasis icon', () => {
+    const info = client.getServerVersion();
+    expect(info?.title).toBe('Oasis');
+    const icon = info?.icons?.[0];
+    expect(icon?.mimeType).toBe('image/svg+xml');
+    const svg = Buffer.from(String(icon?.src).split(',')[1] ?? '', 'base64').toString('utf8');
+    expect(svg).toMatch(/^<svg[\s\S]*fill-rule="evenodd"[\s\S]*<\/svg>$/);
+  });
+
   it('lists the five tools', async () => {
     const { tools } = await client.listTools();
     expect(tools.map((t) => t.name).sort()).toEqual([

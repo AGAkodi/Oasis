@@ -603,3 +603,11 @@ Differences from CLAUDE.md found at Day 0:
 - 2026-12-12 sweep: added `LICENSE` (MIT, as `package.json` already declared) and an explicit
   `.keys/` ignore. Every tracked file is part of the project (the example JSONs back TODO phases 4
   and 8; `capture-check.ts` produced the check fixtures). Local scratch files were removed.
+- 2026-12-13: Logo and favicon from the artwork the user supplied (an OASIS wordmark whose I is
+  a palm tree). It was traced to vector paths, and the ® mark in the artwork was left out, since
+  no trademark registration for Oasis is known here and a false ® is not allowed. Full wordmark: landing nav,
+  header of the signing and record pages, README, link-preview image. Palm alone, white on a
+  graphite rounded square: favicon.ico (16, 32, 48), icon.svg, apple-icon.png, the MCP server's
+  `icons` and the server's `/favicon.ico` and `/icon.svg`. Source files in `docs/brand/`.
+  `metadataBase` comes from Railway's `RAILWAY_PUBLIC_DOMAIN` build argument so link previews
+  use the live domain.

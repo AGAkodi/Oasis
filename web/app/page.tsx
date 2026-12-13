@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { ConnectMcp } from './connect-mcp';
 import { WalletLookup } from './wallet-lookup';
 import { SERVER_URL, explorerTx } from '@/lib/env';
+import { Logo, LogoMark } from './logo';
 
 // The devnet wallet whose signed rule and verdicts the showcase below shows
 const RECORD_WALLET = '2ATNJdEuoGH2PSsBjVJUUNAZmeMBfi3ZQG8cMvJtLq8M';
@@ -30,9 +31,8 @@ export default function Home() {
   return (
     <div className="landing">
       <nav className="lp-nav">
-        <Link href="/" className="lp-logo">
-          <span className="lp-logo-mark" aria-hidden="true" />
-          Oasis
+        <Link href="/" className="lp-logo" aria-label="Oasis home">
+          <Logo height={44} />
         </Link>
         <div className="lp-links">
           <a href="#how">How it works</a>
@@ -86,7 +86,10 @@ export default function Home() {
             <div className="lp-notch" />
             <div className="lp-screen">
               <div className="lp-app-head">
-                <span>check_trade</span>
+                <span className="lp-app-title">
+                  <LogoMark height={16} />
+                  check_trade
+                </span>
                 <span className="lp-mono lp-muted">devnet</span>
               </div>
               <div className="lp-app-card">
