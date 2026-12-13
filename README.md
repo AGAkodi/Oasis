@@ -63,11 +63,16 @@ verdicts are Oasis's own analysis, not CoinGecko data or financial advice.
 The two tool screenshots are the real text output of the hosted MCP server on 12 Dec 2026, rendered
 as a transcript card (inputs shown above each output), not a screenshot of a chat client.
 
-The track record screenshot was taken on 12 Dec 2026 from the live site for a devnet wallet that
-signed one starter rule. All five verdicts (seq 0 to 4) are committed and settled on devnet and
-can be checked on Explorer. Verdict 0 is the signed rule blocking a buy in a pool under 6 hours
-old; verdicts 1 to 4 are fallback CAUTIONs because the Judge model's daily quota was used up.
-The scoreboard is empty because this wallet has no swap history. n = 5 is a small sample.
+The track record screenshot was taken on 13 Dec 2026 from the live site for a devnet wallet that
+signed one starter rule (BLOCK when the pool is under 6 hours old). All seven verdicts (seq 0 to 6)
+are committed and settled on devnet and can be checked on Explorer: 6 right, 1 wrong.
+- Verdict 0: the signed rule blocks a buy in a pool minutes old; the token then fell 99%.
+- Verdicts 1 to 4: fallback CAUTIONs, given while the Judge model's daily quota was used up.
+- Verdict 5: a PROCEED by the Judge.
+- Verdict 6: the rule blocks a buy in a pool about 36 seconds old that then rose 6.84%. It is labelled
+  WRONG and stays on the record.
+
+The scoreboard is empty because this wallet has no swap history. n = 7 is a small sample.
 
 ## Use it from an MCP client
 
@@ -123,6 +128,7 @@ for 408, 429 and 5xx, `zod` validation of every response, and a disk cache in de
 | `/onchain/simple/networks/solana/token_price/{addresses}` | Live price for `check_trade`, and the settlement price. |
 | `/coins/solana/market_chart/range` | SOL price history for the Hold SOL baseline. |
 | `/onchain/wallets/{address}/pnl` | Cross-check of Oasis's own PnL (in `pnpm sync`), not shown to users. |
+| `/onchain/networks/solana/tokens/{address}/top_traders`, `.../top_holders` | Only in the `pnpm day0` exploration script, which picked the public demo wallet and captured test fixtures. |
 
 ## How Solana is used
 

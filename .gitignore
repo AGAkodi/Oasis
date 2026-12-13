@@ -34,3 +34,6 @@ server/.data/
 
 # Scratch scripts
 *.tmp.mts
+
+# Demo video project (media, renders)
+video/

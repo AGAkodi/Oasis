@@ -9,6 +9,7 @@ export default tseslint.config(
       '**/target/**',
       '**/.anchor/**',
       '**/.next/**',
+      'video/**',
       'server/fixtures/**',
       'server/.cache/**',
     ],

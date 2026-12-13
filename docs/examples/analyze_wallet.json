@@ -3,43 +3,44 @@
   "arguments": {
     "wallet": "CrasLJ9ywroFd2RN32qC4b2rdCu2tX5CSyBEFnuGSabJ"
   },
-  "called_at": "2026-12-11T01:16:46.449Z",
-  "client": "MCP TypeScript SDK client over stdio",
+  "called_at": "2026-12-13T07:38:26.399Z",
+  "client": "hosted MCP (Streamable HTTP), MCP SDK client",
   "result": {
     "content": [
       {
         "type": "text",
-        "text": "Oasis analysis of CrasLJ9ywroFd2RN32qC4b2rdCu2tX5CSyBEFnuGSabJ (last 90 days, 113 swaps).\nClosed positions analyzed: 28 (open or partial, not scored: 9; anomalous swaps excluded: 5).\nScoreboard over the same 28 closed positions: Actual $71.82 (n=28); Follow the Judge $0.00 (n=0 GOOD_ENTRY of 0 graded); Hold SOL -$7.21 (n=28).\nWeakest patterns (n >= 3):\n- Position size vs prior hour volume (%): under 1%: won 2 of 10 (20%), total -$27.00\n- Holder count at entry: 2,000 to 10,000: won 1 of 5 (20%), total -$4.62\n- Price move in the hour before entry (%): -10% to 10%: won 2 of 8 (25%), total -$27.79\nProposed rules:\n- BLOCK size_vs_hourly_vol_lt_1: Position size vs prior hour volume is under 1% (you won 2 of 10, 20%). Backtest over n=28: skips 10, net $27.00.\n- BLOCK holder_count_between_2000_10000: Holder count at entry is 2,000 to 10,000 (you won 1 of 5, 20%). Backtest over n=28: skips 5, net $4.62.\n- BLOCK ret_1h_prior_between_m10_10: Price move in the hour before entry is -10% to 10% (you won 2 of 8, 25%). Backtest over n=28: skips 8, net $27.79.\nSigning page not configured (PUBLIC_BASE_URL is unset).\n28 positions are not graded yet (daily LLM token limit reached). Call analyze_wallet again to continue; stored grades are reused.\nData by CoinGecko. Scores and verdicts are Oasis's own analysis, not CoinGecko data or financial advice. Backtests describe the past only."
+        "text": "Oasis analysis of CrasLJ9ywroFd2RN32qC4b2rdCu2tX5CSyBEFnuGSabJ (last 90 days, 115 swaps).\nClosed positions analyzed: 29 (open or partial, not scored: 10; anomalous swaps excluded: 5).\nScoreboard over the same 29 closed positions: Actual $73.70 (n=29); Follow the Judge $0.66 (n=1 GOOD_ENTRY of 29 graded); Hold SOL -$7.21 (n=29).\nWeakest patterns (n >= 3):\n- Position size vs prior hour volume (%): under 1%: won 2 of 10 (20%), total -$27.00\n- Holder count at entry: 2,000 to 10,000: won 1 of 5 (20%), total -$4.62\n- Price move in the hour before entry (%): -10% to 10%: won 3 of 9 (33%), total -$25.90\nProposed rules:\n- BLOCK size_vs_hourly_vol_lt_1: Position size vs prior hour volume is under 1% (you won 2 of 10, 20%). Backtest over n=29: skips 10, net $27.00.\n- BLOCK holder_count_between_2000_10000: Holder count at entry is 2,000 to 10,000 (you won 1 of 5, 20%). Backtest over n=29: skips 5, net $4.62.\nSign the rules you want in your own wallet: https://oasis-web-production-4cad5e8b.up.railway.app/sign?wallet=CrasLJ9ywroFd2RN32qC4b2rdCu2tX5CSyBEFnuGSabJ&add=size_vs_hourly_vol_lt_1%2Cholder_count_between_2000_10000\nData by CoinGecko. Scores and verdicts are Oasis's own analysis, not CoinGecko data or financial advice. Backtests describe the past only."
       }
     ],
     "structuredContent": {
       "wallet": "CrasLJ9ywroFd2RN32qC4b2rdCu2tX5CSyBEFnuGSabJ",
       "lookback_days": 90,
-      "swaps": 113,
+      "swaps": 115,
+      "swaps_complete_from": null,
       "anomalous_excluded": 5,
-      "closed_positions": 28,
-      "open_or_partial_positions": 9,
+      "closed_positions": 29,
+      "open_or_partial_positions": 10,
       "grading": {
-        "reused": 0,
+        "reused": 29,
         "newly_graded": 0,
-        "failures": 1,
-        "ungraded": 28,
-        "note": "28 positions are not graded yet (daily LLM token limit reached). Call analyze_wallet again to continue; stored grades are reused."
+        "failures": 0,
+        "ungraded": 0,
+        "note": null
       },
       "scoreboard": {
-        "population": 28,
+        "population": 29,
         "actual": {
-          "n": 28,
-          "pnl_usd": 71.81761587209851
+          "n": 29,
+          "pnl_usd": 73.70172723700165
         },
         "follow_the_judge": {
-          "n": 0,
-          "pnl_usd": 0,
-          "graded": 0,
-          "ungraded": 28
+          "n": 1,
+          "pnl_usd": 0.6581965267570808,
+          "graded": 29,
+          "ungraded": 0
         },
         "hold_sol": {
-          "n": 28,
+          "n": 29,
           "pnl_usd": -7.207807138960131,
           "missing": 0
         }
@@ -71,12 +72,12 @@
           "feature": "ret_1h_prior",
           "band": "-10_10",
           "label": "Price move in the hour before entry (%): -10% to 10%",
-          "n": 8,
-          "wins": 2,
+          "n": 9,
+          "wins": 3,
           "losses": 6,
-          "win_rate": 0.25,
-          "avg_pnl_usd": -3.473585685800503,
-          "total_pnl_usd": -27.788685486404024
+          "win_rate": 0.3333333333333333,
+          "avg_pnl_usd": -2.878286013500098,
+          "total_pnl_usd": -25.904574121500882
         }
       ],
       "proposed_rules": [
@@ -92,8 +93,8 @@
           "pattern_n": 10,
           "backtest": {
             "rule_ids": ["size_vs_hourly_vol_lt_1"],
-            "n": 28,
-            "no_data": 12,
+            "n": 29,
+            "no_data": 13,
             "skipped": 10,
             "skipped_losses": 8,
             "skipped_wins": 2,
@@ -114,7 +115,7 @@
           "pattern_n": 5,
           "backtest": {
             "rule_ids": ["holder_count_between_2000_10000"],
-            "n": 28,
+            "n": 29,
             "no_data": 20,
             "skipped": 5,
             "skipped_losses": 4,
@@ -123,33 +124,11 @@
             "gains_missed_usd": 0.0000057715155392656925,
             "net_effect_usd": 4.618568772891777
           }
-        },
-        {
-          "rule": {
-            "id": "ret_1h_prior_between_m10_10",
-            "feature": "ret_1h_prior",
-            "op": "between",
-            "value": [-10, 10],
-            "action": "BLOCK",
-            "reason": "Price move in the hour before entry is -10% to 10% (you won 2 of 8, 25%)"
-          },
-          "pattern_n": 8,
-          "backtest": {
-            "rule_ids": ["ret_1h_prior_between_m10_10"],
-            "n": 28,
-            "no_data": 16,
-            "skipped": 8,
-            "skipped_losses": 6,
-            "skipped_wins": 2,
-            "losses_avoided_usd": 28.446887784676644,
-            "gains_missed_usd": 0.6582022982726201,
-            "net_effect_usd": 27.788685486404024
-          }
         }
       ],
       "accepted_rules": [],
       "accepted_backtest": null,
-      "signing_url": null,
+      "signing_url": "https://oasis-web-production-4cad5e8b.up.railway.app/sign?wallet=CrasLJ9ywroFd2RN32qC4b2rdCu2tX5CSyBEFnuGSabJ&add=size_vs_hourly_vol_lt_1%2Cholder_count_between_2000_10000",
       "labels_note": "Patterns, rules, verdicts and scores are Oasis's own, not CoinGecko fields.",
       "attribution": "Data by CoinGecko",
       "disclaimer": "Scores and verdicts are Oasis's own analysis, not CoinGecko data or financial advice."

@@ -611,3 +611,8 @@ Differences from CLAUDE.md found at Day 0:
   `icons` and the server's `/favicon.ico` and `/icon.svg`. Source files in `docs/brand/`.
   `metadataBase` comes from Railway's `RAILWAY_PUBLIC_DOMAIN` build argument so link previews
   use the live domain.
+- 2026-12-13 final sweep: `docs/examples/analyze_wallet.json` and `get_track_record.json` refreshed
+  from the hosted server (all 29 positions graded; 7 verdicts settled, 6 right and 1 wrong). The
+  earlier phase 4 and phase 9 acceptance outputs referenced above stay in git history
+  (commit 2865770 and before). The track record screenshot was retaken with all seven verdicts.
+  The demo video project and its script live outside the repo (`video/`, ignored).
