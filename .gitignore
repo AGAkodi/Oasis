@@ -38,5 +38,7 @@ server/.data/
 # Demo video project (media, renders)
 video/
 
-# Planning file, kept local only
+# Planning and agent files, kept local only
 TODO.md
+CLAUDE.md
+docs/SPEC.md

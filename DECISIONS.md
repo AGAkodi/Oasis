@@ -619,3 +619,6 @@ Differences from CLAUDE.md found at Day 0:
 - 2026-12-13: demo video published (https://youtu.be/Q5zLHrRE4k8, 1:58) and linked in the README.
   `TODO.md` was taken out of the repository at the user's request and is kept locally (ignored);
   earlier references to it here describe the plan as it stood, and it remains in git history.
+- 2026-12-13: `CLAUDE.md` and `docs/SPEC.md` were also taken out of the repository at the user's
+  request and are kept locally (ignored). References to them here and in code comments describe
+  the rules the build followed; both files remain in git history.
