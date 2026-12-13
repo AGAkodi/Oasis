@@ -279,7 +279,7 @@ Acceptance: green test run, no secrets, no crashes on the three test wallets.
   5. 2:15 to 2:45: track record with settled verdicts, including wrong ones
   6. 2:45 to 3:00: how CoinGecko and Solana are used
 - [ ] Upload the video (YouTube, Loom or X), viewable by link.
-- [ ] Make the GitHub repo public. Run the secret scan one last time.
+- [x] Make the GitHub repo public. Run the secret scan one last time. (Public, verified 2026-12-13 through the GitHub API; secret scan clean on files and full history.)
 - [ ] GATE: hand the human the repo link, live links, video link and a draft submission text for the Trading & Financial Markets listing on Superteam Earn. The human submits.
 
 ---
